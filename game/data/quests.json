@@ -1,0 +1,774 @@
+{
+ "q_vecinos": {
+  "name": "Conoce a tus vecinos",
+  "type": "principal",
+  "when": {},
+  "text": "Sal, saluda y deja que el barrio te conozca.",
+  "goals": [
+   {
+    "text": "Conversa con 4 personas",
+    "counter": "vecinos",
+    "n": 4,
+    "at": [
+     "barrio",
+     17,
+     8
+    ]
+   }
+  ],
+  "reward": {
+   "money": 300,
+   "stat": {
+    "social": 3
+   }
+  }
+ },
+ "q_comida": {
+  "name": "Compra tus primeros alimentos",
+  "type": "principal",
+  "when": {
+   "quest_done": "q_vecinos"
+  },
+  "text": "La nevera de mami no se llena sola. Pasa por el colmado.",
+  "goals": [
+   {
+    "text": "Compra algo de comer",
+    "counter": "compra_comida",
+    "n": 1,
+    "at": [
+     "colmado",
+     2,
+     3
+    ]
+   },
+   {
+    "text": "Come algo desde tu mochila",
+    "counter": "comidas",
+    "n": 1
+   }
+  ],
+  "reward": {
+   "money": 200,
+   "rel": {
+    "milagros": 3
+   }
+  }
+ },
+ "q_empleo": {
+  "name": "Consigue tu primer empleo",
+  "type": "principal",
+  "when": {
+   "quest_done": "q_comida"
+  },
+  "text": "Pregúntale a Don Fello o revisa las ofertas en tu teléfono.",
+  "goals": [
+   {
+    "text": "Consigue un empleo",
+    "counter": "empleos",
+    "n": 1,
+    "at": [
+     "colmado",
+     3,
+     3
+    ]
+   }
+  ],
+  "reward": {
+   "money": 250,
+   "stat": {
+    "bienestar": 5
+   }
+  }
+ },
+ "q_centro": {
+  "name": "Visita el centro educativo",
+  "type": "principal",
+  "when": {
+   "quest_done": "q_comida"
+  },
+  "text": "Inés dice que en la biblioteca siempre hay por dónde empezar.",
+  "goals": [
+   {
+    "text": "Entra a la Biblioteca Comunitaria",
+    "flag": "u_lugares_biblioteca",
+    "at": [
+     "barrio",
+     36,
+     8
+    ]
+   }
+  ],
+  "reward": {
+   "stat": {
+    "conocimiento": 4
+   },
+   "rel": {
+    "ines": 3
+   }
+  }
+ },
+ "q_pc": {
+  "name": "Una computadora con esperanza",
+  "type": "principal",
+  "when": {
+   "quest_done": "q_centro"
+  },
+  "text": "En TecnoYuli hay un equipo que la escuela necesita mañana.",
+  "goals": [
+   {
+    "text": "Habla con Yulissa en TecnoYuli",
+    "flag": "yuli_reto",
+    "at": [
+     "taller_tec",
+     3,
+     3
+    ]
+   },
+   {
+    "text": "Repara la computadora",
+    "flag": "yuli_pc",
+    "at": [
+     "taller_tec",
+     5,
+     3
+    ]
+   }
+  ],
+  "reward": {
+   "money": 500,
+   "skill": {
+    "tecnologia": 5
+   },
+   "rel": {
+    "yulissa": 6
+   }
+  }
+ },
+ "q_semana": {
+  "name": "Una semana de trabajo",
+  "type": "principal",
+  "when": {
+   "quest_done": "q_empleo"
+  },
+  "text": "El primer cobro no se olvida. Los pagos llegan los viernes a las 6 p. m.",
+  "goals": [
+   {
+    "text": "Completa 4 turnos",
+    "counter": "turnos",
+    "n": 4
+   },
+   {
+    "text": "Recibe tu primera nómina",
+    "counter": "cobros",
+    "n": 1
+   }
+  ],
+  "reward": {
+   "money": 500,
+   "stat": {
+    "reputacion": 3
+   }
+  }
+ },
+ "q_aprende": {
+  "name": "Aprende una habilidad nueva",
+  "type": "principal",
+  "when": {
+   "quest_done": "q_centro"
+  },
+  "text": "Un curso corto puede abrir una puerta que ni habías visto.",
+  "goals": [
+   {
+    "text": "Inscríbete en un curso",
+    "counter": "inscripciones",
+    "n": 1,
+    "at": [
+     "biblioteca",
+     7,
+     2
+    ]
+   },
+   {
+    "text": "Aprueba una asignatura",
+    "counter": "aprobadas",
+    "n": 1
+   }
+  ],
+  "reward": {
+   "money": 600,
+   "stat": {
+    "bienestar": 6
+   }
+  }
+ },
+ "q_ahorro": {
+  "name": "Tus primeros ahorros",
+  "type": "principal",
+  "when": {
+   "quest_done": "q_semana"
+  },
+  "text": "Rosanna dice que ahorrar es una costumbre, no un monto. Usa el banco del teléfono.",
+  "goals": [
+   {
+    "text": "Reúne RD$4,000 en tu cuenta de ahorros",
+    "savings": 4000
+   }
+  ],
+  "reward": {
+   "stat": {
+    "reputacion": 4
+   },
+   "skill": {
+    "contabilidad": 3
+   }
+  }
+ },
+ "q_negocio": {
+  "name": "Lo tuyo propio",
+  "type": "principal",
+  "when": {
+   "quest_done": "q_pc"
+  },
+  "text": "Yulissa cree que podrías reparar celulares desde casa. O quizá sueñas con algo más grande.",
+  "goals": [
+   {
+    "text": "Abre un negocio (Teléfono > Negocios)",
+    "counter": "negocios",
+    "n": 1
+   },
+   {
+    "text": "Atiende 12 ventas",
+    "counter": "ventas_negocio",
+    "n": 12
+   }
+  ],
+  "reward": {
+   "money": 1200,
+   "stat": {
+    "reputacion": 5
+   }
+  }
+ },
+ "q_hogar": {
+  "name": "Un espacio con tu nombre",
+  "type": "principal",
+  "when": {
+   "quest_done": "q_semana"
+  },
+  "text": "PlazaTec Hogar, en el Centro, vende muebles. Tu cuarto puede ser otro.",
+  "goals": [
+   {
+    "text": "Coloca 2 muebles en tu vivienda",
+    "counter": "muebles",
+    "n": 2,
+    "at": [
+     "tienda",
+     7,
+     3
+    ]
+   }
+  ],
+  "reward": {
+   "money": 500,
+   "stat": {
+    "bienestar": 10
+   }
+  }
+ },
+ "q_viaje": {
+  "name": "Más allá del barrio",
+  "type": "principal",
+  "when": {
+   "quest_done": "q_centro"
+  },
+  "text": "El Centro queda a una guagua de distancia. Allí están la universidad, el banco y muchas vidas posibles.",
+  "goals": [
+   {
+    "text": "Viaja a El Centro desde la parada",
+    "flag": "u_lugares_centro",
+    "at": [
+     "barrio",
+     27,
+     26
+    ]
+   },
+   {
+    "text": "Entra a la Universidad Caoba",
+    "flag": "u_lugares_universidad",
+    "at": [
+     "centro",
+     7,
+     9
+    ]
+   }
+  ],
+  "reward": {
+   "money": 200,
+   "stat": {
+    "conocimiento": 3
+   }
+  }
+ },
+ "q_titulo": {
+  "name": "Con toga y birrete",
+  "type": "principal",
+  "when": {
+   "counter_min": {
+    "carrera": 1
+   }
+  },
+  "text": "Paso a paso, asignatura por asignatura.",
+  "goals": [
+   {
+    "text": "Aprueba 3 asignaturas",
+    "counter": "aprobadas",
+    "n": 3
+   },
+   {
+    "text": "Obtén un título",
+    "counter": "titulos",
+    "n": 1
+   }
+  ],
+  "reward": {
+   "money": 5000,
+   "stat": {
+    "bienestar": 15
+   }
+  }
+ },
+ "q_expansion": {
+  "name": "Letrero propio",
+  "type": "principal",
+  "when": {
+   "quest_done": "q_negocio"
+  },
+  "text": "Un local a la calle cambia todo: el alquiler, el riesgo y el orgullo.",
+  "goals": [
+   {
+    "text": "Ten 2 negocios abiertos en total",
+    "counter": "negocios",
+    "n": 2
+   },
+   {
+    "text": "Contrata a una persona",
+    "counter": "contrataciones",
+    "n": 1
+   }
+  ],
+  "reward": {
+   "money": 4000,
+   "stat": {
+    "reputacion": 8
+   }
+  }
+ },
+ "q_mudanza": {
+  "name": "Llaves nuevas",
+  "type": "principal",
+  "when": {
+   "quest_done": "q_hogar"
+  },
+  "text": "Mami dice que tu cuarto siempre estará. Pero ya va siendo hora, ¿no?",
+  "goals": [
+   {
+    "text": "Múdate a otra vivienda",
+    "counter": "mudanzas",
+    "n": 1,
+    "at": [
+     "barrio",
+     37,
+     20
+    ]
+   }
+  ],
+  "reward": {
+   "money": 1000,
+   "stat": {
+    "bienestar": 8
+   }
+  }
+ },
+ "s_cancha": {
+  "name": "Duelo en la cancha",
+  "type": "secundaria",
+  "when": {
+   "day_min": 2
+  },
+  "text": "Wilkin jura que nadie le gana en tiros. Eso hay que verlo.",
+  "goals": [
+   {
+    "text": "Encesta 15 tiros en total",
+    "counter": "canastas",
+    "n": 15,
+    "at": [
+     "barrio",
+     37,
+     30
+    ]
+   }
+  ],
+  "reward": {
+   "money": 300,
+   "skill": {
+    "deporte": 4
+   },
+   "rel": {
+    "wilkin": 6
+   }
+  }
+ },
+ "s_flores": {
+  "name": "Encargo de Mercedes",
+  "type": "secundaria",
+  "when": {
+   "rel_min": {
+    "mercedes": 12
+   }
+  },
+  "text": "A Mercedes le faltan arroz y habichuelas para la olla comunitaria del domingo.",
+  "goals": [
+   {
+    "text": "Lleva a Mercedes 3 de arroz y 2 de habichuelas",
+    "flag": "entrega_mercedes"
+   }
+  ],
+  "reward": {
+   "money": 550,
+   "rel": {
+    "mercedes": 8
+   },
+   "stat": {
+    "reputacion": 4
+   },
+   "item": {
+    "sancocho": 1
+   }
+  }
+ },
+ "s_limpieza": {
+  "name": "Barrio limpio",
+  "type": "secundaria",
+  "when": {
+   "day_min": 2
+  },
+  "text": "Hay botellas por todas partes. Fello las compra y el barrio lo agradece.",
+  "goals": [
+   {
+    "text": "Recoge 8 botellas",
+    "counter": "botellas",
+    "n": 8
+   }
+  ],
+  "reward": {
+   "money": 250,
+   "stat": {
+    "reputacion": 4
+   }
+  }
+ },
+ "s_domino": {
+  "name": "Capicúa",
+  "type": "secundaria",
+  "when": {
+   "rel_min": {
+    "chelo": 54
+   }
+  },
+  "text": "Papá Chelo necesita pareja para el torneo del parque.",
+  "goals": [
+   {
+    "text": "Juega dominó 3 veces",
+    "counter": "domino",
+    "n": 3,
+    "at": [
+     "barrio",
+     14,
+     33
+    ]
+   }
+  ],
+  "reward": {
+   "rel": {
+    "chelo": 6,
+    "nolasco": 4
+   },
+   "stat": {
+    "social": 4,
+    "bienestar": 5
+   }
+  }
+ },
+ "s_cocina": {
+  "name": "La receta de mami",
+  "type": "secundaria",
+  "when": {
+   "day_min": 4
+  },
+  "text": "Una bandera bien hecha no se compra. Se aprende.",
+  "goals": [
+   {
+    "text": "Cocina 3 platos",
+    "counter": "cocinar",
+    "n": 3
+   }
+  ],
+  "reward": {
+   "skill": {
+    "cocina": 5
+   },
+   "rel": {
+    "milagros": 5
+   }
+  }
+ },
+ "s_deuda": {
+  "name": "Borrón y cuenta nueva",
+  "type": "secundaria",
+  "when": {
+   "debt_min": 500
+  },
+  "text": "Deber no es pecado, pero pesa. Abona desde el banco del teléfono.",
+  "goals": [
+   {
+    "text": "Paga RD$500 de deuda",
+    "counter": "deuda_pagada",
+    "n": 500,
+    "fresh": true
+   }
+  ],
+  "reward": {
+   "stat": {
+    "reputacion": 4,
+    "estres": -10
+   }
+  }
+ },
+ "s_ruedas": {
+  "name": "Sobre ruedas",
+  "type": "secundaria",
+  "when": {
+   "day_min": 5
+  },
+  "text": "Con una bici llegas antes, y Fello necesita quien reparta.",
+  "goals": [
+   {
+    "text": "Consigue un vehículo propio",
+    "counter": "vehiculos",
+    "n": 1,
+    "at": [
+     "tienda",
+     7,
+     3
+    ]
+   }
+  ],
+  "reward": {
+   "money": 300,
+   "stat": {
+    "bienestar": 5
+   }
+  }
+ },
+ "s_amigos": {
+  "name": "Gente de verdad",
+  "type": "secundaria",
+  "when": {
+   "day_min": 6
+  },
+  "text": "Las relaciones se riegan, como las matas.",
+  "goals": [
+   {
+    "text": "Conversa 25 veces",
+    "counter": "charlas",
+    "n": 25
+   },
+   {
+    "text": "Haz 4 regalos",
+    "counter": "regalos",
+    "n": 4
+   }
+  ],
+  "reward": {
+   "stat": {
+    "social": 8,
+    "bienestar": 8
+   }
+  }
+ },
+ "s_ascenso": {
+  "name": "Paso al frente",
+  "type": "secundaria",
+  "when": {
+   "counter_min": {
+    "turnos": 5
+   }
+  },
+  "text": "Quien cumple y aprende termina subiendo.",
+  "goals": [
+   {
+    "text": "Consigue un ascenso",
+    "counter": "ascensos",
+    "n": 1
+   }
+  ],
+  "reward": {
+   "money": 1000,
+   "stat": {
+    "reputacion": 4
+   }
+  }
+ },
+ "p_negocio": {
+  "name": "Sueño: ser mi propio jefe",
+  "type": "personal",
+  "when": {
+   "aspiration": "negocio"
+  },
+  "text": "Que tu nombre esté en el letrero.",
+  "goals": [
+   {
+    "text": "Vende 400 unidades en tus negocios",
+    "counter": "ventas_negocio",
+    "n": 400
+   },
+   {
+    "text": "Compra un local propio",
+    "counter": "locales",
+    "n": 1
+   }
+  ],
+  "reward": {
+   "money": 15000,
+   "stat": {
+    "bienestar": 25,
+    "reputacion": 10
+   }
+  }
+ },
+ "p_profesion": {
+  "name": "Sueño: dominar una profesión",
+  "type": "personal",
+  "when": {
+   "aspiration": "profesion"
+  },
+  "text": "Que confíen en lo que sabes hacer.",
+  "goals": [
+   {
+    "text": "Obtén un título",
+    "counter": "titulos",
+    "n": 1
+   },
+   {
+    "text": "Consigue 3 ascensos",
+    "counter": "ascensos",
+    "n": 3
+   }
+  ],
+  "reward": {
+   "money": 12000,
+   "stat": {
+    "bienestar": 25,
+    "reputacion": 10
+   }
+  }
+ },
+ "p_comunidad": {
+  "name": "Sueño: levantar el barrio",
+  "type": "personal",
+  "when": {
+   "aspiration": "comunidad"
+  },
+  "text": "Que el barrio esté mejor porque tú viviste aquí.",
+  "goals": [
+   {
+    "text": "Impulsa el huerto del parque",
+    "flag": "huerto"
+   },
+   {
+    "text": "Resuelve lo del inversor comunitario",
+    "flag": "inversor"
+   },
+   {
+    "text": "Alcanza 70 de reputación",
+    "cond": {
+     "stat_min": {
+      "reputacion": 70
+     }
+    }
+   }
+  ],
+  "reward": {
+   "money": 6000,
+   "stat": {
+    "bienestar": 30
+   }
+  }
+ },
+ "p_tranquilo": {
+  "name": "Sueño: vivir en paz",
+  "type": "personal",
+  "when": {
+   "aspiration": "tranquilo"
+  },
+  "text": "Buena gente, buena comida y dormir sin deudas.",
+  "goals": [
+   {
+    "text": "Llega al día 21 sin deudas",
+    "cond": {
+     "day_min": 21,
+     "debt_zero": true
+    }
+   },
+   {
+    "text": "Bienestar de 75 o más",
+    "cond": {
+     "stat_min": {
+      "bienestar": 75
+     }
+    }
+   },
+   {
+    "text": "Amistad fuerte con alguien (60)",
+    "counter": "amistad60",
+    "n": 1
+   }
+  ],
+  "reward": {
+   "money": 5000,
+   "stat": {
+    "bienestar": 20,
+    "salud": 20
+   }
+  }
+ },
+ "p_arte": {
+  "name": "Sueño: dejar huella",
+  "type": "personal",
+  "when": {
+   "aspiration": "arte"
+  },
+  "text": "Que una pared, una marca o una canción te recuerden.",
+  "goals": [
+   {
+    "text": "Haz realidad el mural de la cancha",
+    "flag": "mural_hecho"
+   },
+   {
+    "text": "Alcanza 40 en Diseño",
+    "cond": {
+     "skill_min": {
+      "diseno": 40
+     }
+    }
+   }
+  ],
+  "reward": {
+   "money": 8000,
+   "stat": {
+    "bienestar": 25,
+    "reputacion": 10
+   }
+  }
+ }
+}

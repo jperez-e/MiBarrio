@@ -1,0 +1,9 @@
+{
+"software":{"name":"Ingeniería de software","title":"Ingeniería de Software","text":"Crear programas que resuelvan problemas reales.","subjects":["sw1","sw2","sw3","sw4"]},
+"administracion":{"name":"Administración","title":"Lic. en Administración","text":"Dirigir equipos, recursos y negocios.","subjects":["ad1","ad2","ad3","ad4"]},
+"educacion":{"name":"Educación","title":"Lic. en Educación","text":"Enseñar y formar a la próxima generación.","subjects":["ed1","ed2","ed3","ed4"]},
+"electricidad":{"name":"Electricidad","title":"Técnico Superior en Electricidad","text":"Instalaciones seguras y energía confiable.","subjects":["el1","el2","el3"]},
+"mecanica":{"name":"Mecánica","title":"Técnico Superior en Mecánica","text":"Motores, diagnóstico y buenas manos.","subjects":["me1","me2","me3"]},
+"diseno":{"name":"Diseño gráfico","title":"Lic. en Diseño Gráfico","text":"Color, forma y mensajes que se recuerdan.","subjects":["di1","di2","di3","di4"]},
+"contabilidad":{"name":"Contabilidad","title":"Lic. en Contabilidad","text":"Que las cuentas digan la verdad.","subjects":["co1","co2","co3","co4"]}
+}

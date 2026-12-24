@@ -1,0 +1,6 @@
+{
+"familia":{"name":"Cuarto en casa de mami","map":"casa_familia","rent":400,"comfort":4,"text":"Tu cuarto de siempre. Mami pide un aporte semanal.","free_food":true,"area":[0,0,4,8],"furniture":[{"id":"cama_sencilla","x":0,"y":1}]},
+"apto":{"name":"Apartaestudio Framboyanes","map":"apto","rent":1500,"deposit":2500,"comfort":14,"text":"Primer piso, pequeño y todo tuyo.","area":[0,0,8,7],"furniture":[{"id":"cama_sencilla","x":0,"y":1}]},
+"condo":{"name":"Apartamento Torre Caoba","map":"condo","rent":4200,"deposit":8000,"price":210000,"upkeep":900,"comfort":24,"text":"En el Centro, con vista a la plaza.","area":[0,0,10,8],"furniture":[{"id":"cama_doble","x":0,"y":1},{"id":"planta","x":9,"y":0}]},
+"almendros":{"name":"Casa Los Almendros","map":"casa_almendros","price":380000,"upkeep":1200,"comfort":34,"text":"Casa propia con galería. Solo en venta.","area":[0,0,11,9],"furniture":[{"id":"cama_doble","x":0,"y":1},{"id":"sofa","x":6,"y":3},{"id":"mesa","x":7,"y":6},{"id":"planta","x":10,"y":0}]}
+}

@@ -1,0 +1,9 @@
+{
+"colmado":{"name":"Colmado Fello","keeper":"fello","open":[7,22],"fiado":true,"buys":["botella"],"factor":1.0,"items":["agua","cafe","pan_agua","mango","refresco","jugo","empanada","platano","salami","arroz","habichuelas","pollo","calmante","domino"]},
+"cafeteria":{"name":"Cafetería El Framboyán","open":[7,21],"factor":1.0,"items":["cafe","jugo","empanada","yaniqueque","mangu","bandera","sancocho","helado"]},
+"mercedes":{"name":"Frituras de Mercedes","keeper":"mercedes","open":[16,22],"factor":0.8,"items":["empanada","yaniqueque","jugo"]},
+"super":{"name":"Supermercado La Ceiba","open":[8,21],"factor":0.9,"items":["agua","pan_agua","mango","platano","salami","arroz","habichuelas","pollo","vitaminas","calmante","flores","libro","pulsera","gorra"]},
+"tienda":{"name":"PlazaTec Hogar","open":[9,20],"factor":1.0,"items":["cama_doble","cama_sencilla","escritorio","computadora","abanico","sofa","tv","planta","alfombra","lampara","estante","radio","mesa","audifonos"],"vehicles":["bicicleta","motor","carro"]},
+"taller_tec":{"name":"TecnoYuli","keeper":"yulissa","open":[9,19],"factor":1.0,"items":["computadora","audifonos","abanico","radio"]},
+"cafe_uni":{"name":"Cafetería universitaria","open":[7,20],"factor":0.8,"items":["cafe","agua","jugo","empanada","mangu","bandera"]}
+}

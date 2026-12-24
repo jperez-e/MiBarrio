@@ -1,0 +1,1704 @@
+{
+ "apagon": {
+  "title": "Se fue la luz",
+  "art": "apagon",
+  "weight": 2,
+  "cooldown": 6,
+  "when": {
+   "not_flag": "inversor"
+  },
+  "text": "Un zumbido, un parpadeo y... silencio. En la esquina alguien grita lo de siempre: «¡Se fueee!». Dicen que vuelve en unas horas.",
+  "choices": [
+   {
+    "t": "Sacar sillas a la acera con los vecinos",
+    "do": {
+     "blackout": 8,
+     "fun": 60,
+     "rel": {
+      "mercedes": 3,
+      "chelo": 3,
+      "wilkin": 2
+     },
+     "stat": {
+      "social": 2
+     }
+    },
+    "result": "Sin pantallas, aparecieron las historias. Papá Chelo contó la del chivo. Otra vez."
+   },
+   {
+    "t": "Aprovechar para dormir un rato",
+    "do": {
+     "blackout": 8,
+     "minutes": 60,
+     "stat": {
+      "energia": 15
+     }
+    },
+    "result": "Con calor, pero dormiste."
+   },
+   {
+    "t": "Ayudar a Yulissa a proteger los equipos",
+    "do": {
+     "blackout": 8,
+     "minutes": 60,
+     "rel": {
+      "yulissa": 5
+     },
+     "skill": {
+      "electricidad": 2,
+      "tecnologia": 1
+     }
+    },
+    "result": "Desconectaron todo antes de que volviera de golpe. Aprendiste algo sobre picos de voltaje."
+   }
+  ]
+ },
+ "apagon_inv": {
+  "title": "Se fue la luz... casi",
+  "art": "apagon",
+  "weight": 1,
+  "cooldown": 12,
+  "when": {
+   "flag": "inversor"
+  },
+  "text": "Se va la luz, pero el parque sigue encendido gracias al inversor comunitario. La gente aplaude al bombillo.",
+  "choices": [
+   {
+    "t": "Disfrutar el momento",
+    "do": {
+     "blackout": 5,
+     "stat": {
+      "bienestar": 6,
+      "reputacion": 2
+     }
+    },
+    "result": "Mercedes le puso nombre al inversor. Se llama Lucecito."
+   },
+   {
+    "t": "Cobrar cinco pesos por cargar celulares",
+    "do": {
+     "blackout": 5,
+     "money": 350,
+     "rel": {
+      "mercedes": -3
+     }
+    },
+    "result": "Ganaste un dinerito. Mercedes te miró con ceja levantada."
+   }
+  ]
+ },
+ "internet": {
+  "title": "Internet caído",
+  "art": "internet",
+  "weight": 1.2,
+  "cooldown": 14,
+  "when": {},
+  "text": "El internet del barrio amaneció muerto. Yulissa dice que es un cable de la calle; la compañía dice que «en 72 horas».",
+  "choices": [
+   {
+    "t": "Buscar el cable dañado con Yulissa",
+    "if": {
+     "skill_min": {
+      "tecnologia": 12
+     }
+    },
+    "do": {
+     "minutes": 90,
+     "money": 400,
+     "skill": {
+      "tecnologia": 2
+     },
+     "rel": {
+      "yulissa": 4
+     },
+     "stat": {
+      "reputacion": 3
+     }
+    },
+    "result": "Era un cable mordido. Los vecinos hicieron una colecta para darles las gracias."
+   },
+   {
+    "t": "Pasar el día desconectado",
+    "do": {
+     "stat": {
+      "estres": -8,
+      "bienestar": 3
+     }
+    },
+    "result": "Qué raro. El día pareció tener más horas."
+   },
+   {
+    "t": "Llamar a la compañía hasta que contesten",
+    "do": {
+     "minutes": 60,
+     "stat": {
+      "estres": 8,
+      "reputacion": 2
+     }
+    },
+    "result": "Una hora de musiquita. Pero vinieron esa misma tarde."
+   }
+  ]
+ },
+ "gasto_medico": {
+  "title": "La medicina de Papá Chelo",
+  "art": "familia",
+  "weight": 1.5,
+  "cooldown": 40,
+  "when": {
+   "day_min": 5
+  },
+  "text": "Se acabó la medicina de la presión de Papá Chelo y el seguro no la cubre este mes. Cuesta RD$900.",
+  "choices": [
+   {
+    "t": "Comprarla ahora mismo (RD$900)",
+    "if": {
+     "money_min": 900
+    },
+    "do": {
+     "money": -900,
+     "rel": {
+      "chelo": 10,
+      "milagros": 6
+     },
+     "flag": "medicina"
+    },
+    "result": "«Guárdate eso para ti», dijo. Pero te apretó la mano un buen rato."
+   },
+   {
+    "t": "Hacer una rifa en el barrio",
+    "do": {
+     "minutes": 120,
+     "stat": {
+      "social": 3,
+      "energia": -8
+     },
+     "rel": {
+      "chelo": 7,
+      "mercedes": 3
+     }
+    },
+    "result": "Vendiste ochenta números. Se la ganó Mercedes, que ya sabía que iba a ganar."
+   },
+   {
+    "t": "Esperar al próximo mes",
+    "do": {
+     "rel": {
+      "chelo": -6,
+      "milagros": -5
+     },
+     "schedule": {
+      "event": "chelo_clinica",
+      "days": 4
+     }
+    },
+    "result": "Mami no dijo nada. Ese silencio pesa."
+   }
+  ]
+ },
+ "chelo_clinica": {
+  "title": "Susto en la clínica",
+  "art": "familia",
+  "follow": true,
+  "text": "A Papá Chelo le subió la presión y pasó la noche en observación. Está bien, y ya está peleando con los enfermeros.",
+  "choices": [
+   {
+    "t": "Pagar la cuenta y quedarte con él",
+    "do": {
+     "money": -1800,
+     "minutes": 180,
+     "rel": {
+      "chelo": 12,
+      "milagros": 8
+     },
+     "stat": {
+      "estres": 10
+     }
+    },
+    "result": "Hablaron hasta tarde. Te contó algo del campo que nunca le había contado a nadie."
+   },
+   {
+    "t": "Repartir el gasto con la familia",
+    "do": {
+     "money": -700,
+     "rel": {
+      "chelo": 3
+     },
+     "stat": {
+      "estres": 8
+     }
+    },
+    "result": "Entre todos se pudo. Como siempre."
+   }
+  ]
+ },
+ "beca": {
+  "title": "Convocatoria de becas",
+  "art": "estudio",
+  "once": true,
+  "when": {
+   "day_min": 8,
+   "stat_min": {
+    "conocimiento": 30
+   }
+  },
+  "always": true,
+  "text": "Inés te muestra una convocatoria: becas parciales de la Universidad Caoba. Piden ensayo y entrevista.",
+  "choices": [
+   {
+    "t": "Preparar el ensayo a conciencia (4 horas)",
+    "do": {
+     "minutes": 240,
+     "stat": {
+      "energia": -12,
+      "estres": 6
+     }
+    },
+    "chance": 0.55,
+    "chance_skill": {
+     "ensenanza": 0.01,
+     "programacion": 0.005
+    },
+    "win": {
+     "do": {
+      "scholarship": 50,
+      "stat": {
+       "bienestar": 12
+      },
+      "rel": {
+       "ines": 6
+      }
+     },
+     "result": "¡Beca del 50%! Inés lloró. Dice que fue alergia."
+    },
+    "lose": {
+     "do": {
+      "scholarship": 20,
+      "rel": {
+       "ines": 4
+      }
+     },
+     "result": "Quedaste cerca: te otorgaron un 20%. Nada mal."
+    }
+   },
+   {
+    "t": "Enviar algo rápido",
+    "chance": 0.2,
+    "win": {
+     "do": {
+      "scholarship": 30
+     },
+     "result": "Contra todo pronóstico: 30% de beca."
+    },
+    "lose": {
+     "do": {
+      "stat": {
+       "bienestar": -3
+      }
+     },
+     "result": "«Gracias por participar». Bueno."
+    }
+   },
+   {
+    "t": "Dejarle el cupo a otra persona",
+    "do": {
+     "stat": {
+      "reputacion": 4
+     },
+     "rel": {
+      "kiara": 3
+     }
+    },
+    "result": "Kiara lo aprovechó. Te debe un helado de los grandes."
+   }
+  ]
+ },
+ "oferta_flash": {
+  "title": "Una propuesta de Rosanna",
+  "art": "trabajo",
+  "once": true,
+  "when": {
+   "day_min": 12,
+   "skill_min": {
+    "comercio": 14
+   }
+  },
+  "text": "Rosanna te vio despachar y necesita un vendedor en PlazaTec. Comisiones altas, pero el horario es de martes a sábado.",
+  "choices": [
+   {
+    "t": "Aceptar el puesto",
+    "do": {
+     "hire": "vendedor",
+     "rel": {
+      "rosanna": 5,
+      "fello": -5
+     }
+    },
+    "result": "Fello se quejó tres minutos. Después te regaló un salami de despedida."
+   },
+   {
+    "t": "Usarla para pedir aumento",
+    "if": {
+     "job": "any"
+    },
+    "do": {
+     "raise": 120,
+     "stat": {
+      "social": 2
+     }
+    },
+    "result": "Funcionó. RD$120 más por turno y cara de no haber dormido bien por la negociación."
+   },
+   {
+    "t": "Agradecer y quedarte como estás",
+    "do": {
+     "rel": {
+      "rosanna": 2
+     },
+     "stat": {
+      "estres": -4
+     }
+    },
+    "result": "«La puerta queda abierta», dijo. Y lo dijo en serio."
+   }
+  ]
+ },
+ "feria": {
+  "title": "Domingo de feria en el parque",
+  "art": "fiesta",
+  "weight": 3,
+  "cooldown": 14,
+  "when": {
+   "weekday": [
+    6
+   ],
+   "day_min": 6
+  },
+  "text": "Bocinas, globos y olor a frituras. La junta organiza una feria comunitaria y hace falta de todo.",
+  "choices": [
+   {
+    "t": "Montar un puesto de comida (RD$600)",
+    "if": {
+     "money_min": 600
+    },
+    "do": {
+     "money": -600,
+     "minutes": 240,
+     "stat": {
+      "energia": -14
+     }
+    },
+    "chance": 0.6,
+    "chance_skill": {
+     "cocina": 0.012,
+     "comercio": 0.006
+    },
+    "win": {
+     "do": {
+      "money": 1900,
+      "skill": {
+       "cocina": 3,
+       "comercio": 2
+      }
+     },
+     "result": "¡Se acabó todo antes de las cuatro! Mercedes pidió la receta. MERCEDES."
+    },
+    "lose": {
+     "do": {
+      "money": 450,
+      "skill": {
+       "cocina": 2
+      }
+     },
+     "result": "Llovió diez minutos y te aguó la venta. Recuperaste una parte."
+    }
+   },
+   {
+    "t": "Ayudar en la organización",
+    "do": {
+     "minutes": 240,
+     "stat": {
+      "reputacion": 7,
+      "energia": -12,
+      "social": 3
+     },
+     "rel": {
+      "mercedes": 4,
+      "ines": 4
+     }
+    },
+    "result": "Terminaste con un silbato y mucha autoridad."
+   },
+   {
+    "t": "Bailar y pasarla bien",
+    "do": {
+     "fun": 180,
+     "rel": {
+      "wilkin": 4,
+      "kiara": 3,
+      "luisan": 3
+     }
+    },
+    "result": "Bailaste hasta con el que vendía globos."
+   }
+  ]
+ },
+ "torneo": {
+  "title": "Torneo relámpago",
+  "art": "deporte",
+  "weight": 2,
+  "cooldown": 16,
+  "when": {
+   "weekday": [
+    4,
+    5
+   ],
+   "day_min": 4
+  },
+  "text": "Los del barrio de al lado llegaron con uniforme y todo. A Wilkin le falta uno.",
+  "choices": [
+   {
+    "t": "Jugar en serio",
+    "if": {
+     "stat_min": {
+      "energia": 35
+     }
+    },
+    "do": {
+     "fun": 90,
+     "stat": {
+      "energia": -15
+     }
+    },
+    "chance": 0.35,
+    "chance_skill": {
+     "deporte": 0.015
+    },
+    "win": {
+     "do": {
+      "money": 800,
+      "skill": {
+       "deporte": 4
+      },
+      "rel": {
+       "wilkin": 8
+      },
+      "stat": {
+       "reputacion": 4
+      }
+     },
+     "result": "¡Ganaron por dos! Tu tiro final va a crecer un metro cada vez que Wilkin lo cuente."
+    },
+    "lose": {
+     "do": {
+      "skill": {
+       "deporte": 3
+      },
+      "rel": {
+       "wilkin": 5
+      }
+     },
+     "result": "Perdieron con dignidad. Bueno, con dignidad y una discusión de media hora."
+    }
+   },
+   {
+    "t": "Animar desde la grada",
+    "do": {
+     "fun": 90,
+     "rel": {
+      "wilkin": 3,
+      "luisan": 2
+     }
+    },
+    "result": "Quedaste sin voz. Eso también es jugar."
+   },
+   {
+    "t": "Decir que tienes compromisos",
+    "do": {
+     "rel": {
+      "wilkin": -3
+     }
+    },
+    "result": "Wilkin jugó con el muchacho de los mandados. Tiene nueve años y metió doce puntos."
+   }
+  ]
+ },
+ "cumple_mami": {
+  "title": "Cumpleaños de Milagros",
+  "art": "fiesta",
+  "once": true,
+  "always": true,
+  "when": {
+   "day_min": 15
+  },
+  "text": "Hoy cumple años mami. Ella dice que no quiere nada, lo cual significa exactamente lo contrario.",
+  "choices": [
+   {
+    "t": "Organizar una cena sorpresa (RD$1,200)",
+    "if": {
+     "money_min": 1200
+    },
+    "do": {
+     "money": -1200,
+     "fun": 180,
+     "rel": {
+      "milagros": 15,
+      "chelo": 6,
+      "mercedes": 4
+     },
+     "flag": "cumple_grande"
+    },
+    "result": "Lloró, se rio y mandó a guardar comida para todo el mundo. En ese orden."
+   },
+   {
+    "t": "Cocinarle tú",
+    "do": {
+     "minutes": 120,
+     "skill": {
+      "cocina": 3
+     },
+     "rel": {
+      "milagros": 12
+     }
+    },
+    "result": "El arroz se pegó. Dijo que era el mejor concón de su vida."
+   },
+   {
+    "t": "Llamarla entre una cosa y otra",
+    "do": {
+     "rel": {
+      "milagros": -4
+     }
+    },
+    "result": "«Gracias, mi amor. Sé que andas con mil cosas». Auch."
+   }
+  ]
+ },
+ "visita": {
+  "title": "Visita familiar",
+  "art": "familia",
+  "weight": 1,
+  "cooldown": 25,
+  "when": {
+   "weekday": [
+    5,
+    6
+   ],
+   "day_min": 9
+  },
+  "text": "Llegaron los primos del campo con dos racimos de plátanos y ganas de hablar.",
+  "choices": [
+   {
+    "t": "Quedarte y compartir",
+    "do": {
+     "fun": 180,
+     "item": {
+      "platano": 5
+     },
+     "rel": {
+      "milagros": 4,
+      "chelo": 5
+     }
+    },
+    "result": "Aprendiste tres chistes nuevos. Dos se pueden repetir."
+   },
+   {
+    "t": "Saludar rápido y salir",
+    "do": {
+     "item": {
+      "platano": 2
+     },
+     "rel": {
+      "milagros": -2
+     }
+    },
+    "result": "Te llevaste unos plátanos y una mirada de mami."
+   }
+  ]
+ },
+ "alquiler_sube": {
+  "title": "Carta del casero",
+  "art": "casa",
+  "weight": 2,
+  "cooldown": 35,
+  "when": {
+   "day_min": 14,
+   "not_home": "familia"
+  },
+  "text": "«Estimado inquilino: debido a los costos actuales...». Quieren subir el alquiler RD$300 por semana.",
+  "choices": [
+   {
+    "t": "Negociar con datos en la mano",
+    "chance": 0.35,
+    "chance_skill": {
+     "comercio": 0.012
+    },
+    "win": {
+     "do": {
+      "skill": {
+       "comercio": 2
+      }
+     },
+     "result": "Le mostraste recibos y arreglos que hiciste. Se queda igual."
+    },
+    "lose": {
+     "do": {
+      "rent_change": 200
+     },
+     "result": "Lo bajaste a RD$200. Algo es algo."
+    }
+   },
+   {
+    "t": "Aceptar el aumento",
+    "do": {
+     "rent_change": 300,
+     "stat": {
+      "estres": 4
+     }
+    },
+    "result": "Firmaste. Te mandó un emoji de manitas."
+   },
+   {
+    "t": "Pintar el edificio a cambio de no subir",
+    "do": {
+     "minutes": 300,
+     "stat": {
+      "energia": -20
+     },
+     "skill": {
+      "diseno": 2
+     }
+    },
+    "result": "Terminaste con pintura hasta en las orejas, pero el alquiler no se movió."
+   }
+  ]
+ },
+ "averia": {
+  "title": "Algo suena raro",
+  "art": "casa",
+  "weight": 1,
+  "cooldown": 25,
+  "when": {
+   "day_min": 10
+  },
+  "text": "La bomba de agua de la casa hace un ruido como de película de terror. Y deja de hacerlo, que es peor.",
+  "choices": [
+   {
+    "t": "Llamar a Nolasco (RD$650)",
+    "do": {
+     "money": -650,
+     "rel": {
+      "nolasco": 3
+     }
+    },
+    "result": "Tardó doce minutos. Cobró por los treinta años de saber cómo."
+   },
+   {
+    "t": "Repararla tú",
+    "if": {
+     "skill_min": {
+      "mecanica": 10
+     }
+    },
+    "do": {
+     "minutes": 120,
+     "skill": {
+      "mecanica": 3
+     }
+    },
+    "result": "Era un sello de veinte pesos. Te sentiste invencible toda la tarde."
+   },
+   {
+    "t": "Cargar agua en cubetas unos días",
+    "do": {
+     "stat": {
+      "energia": -15,
+      "bienestar": -6
+     }
+    },
+    "result": "Al tercer día un vecino te prestó la suya."
+   }
+  ]
+ },
+ "billetera": {
+  "title": "Una cartera en la acera",
+  "art": "decision",
+  "once": true,
+  "when": {
+   "day_min": 4
+  },
+  "text": "Frente al colmado hay una cartera con RD$1,600 y una cédula. Nadie mira.",
+  "choices": [
+   {
+    "t": "Devolverla en persona",
+    "do": {
+     "minutes": 60,
+     "stat": {
+      "reputacion": 7,
+      "bienestar": 5
+     },
+     "flag": "honesto",
+     "schedule": {
+      "event": "billetera_gracias",
+      "days": 6
+     }
+    },
+    "result": "Era de un chofer de guagua que iba a pagar la escuela de su hija. No supo qué decir."
+   },
+   {
+    "t": "Dejársela a Fello",
+    "do": {
+     "stat": {
+      "reputacion": 3
+     },
+     "rel": {
+      "fello": 3
+     }
+    },
+    "result": "Fello la puso en la caja fuerte y anotó tu nombre con buena letra."
+   },
+   {
+    "t": "Quedártela",
+    "do": {
+     "money": 1600,
+     "stat": {
+      "bienestar": -10,
+      "reputacion": -5
+     },
+     "flag": "cartera_robada"
+    },
+    "result": "Nadie te vio. Bueno, en este barrio nadie nunca cree eso de verdad."
+   }
+  ]
+ },
+ "billetera_gracias": {
+  "title": "El chofer de la guagua",
+  "art": "decision",
+  "follow": true,
+  "text": "El dueño de la cartera te reconoció en la calle. Resulta que coordina una ruta y no olvida un favor.",
+  "choices": [
+   {
+    "t": "Aceptar una bicicleta usada",
+    "if": {
+     "not_flag": "bici_regalo"
+    },
+    "do": {
+     "flag": "bici_regalo",
+     "money": 1500
+    },
+    "result": "No tenía la bici a mano, así que te dio lo que vale. «Para que te muevas»."
+   },
+   {
+    "t": "Pedirle un consejo de negocios",
+    "do": {
+     "skill": {
+      "comercio": 4,
+      "mecanica": 2
+     }
+    },
+    "result": "Tres horas de cátedra sobre rutas, gomas y gente."
+   }
+  ]
+ },
+ "becario": {
+  "title": "Kiara necesita relevo",
+  "art": "estudio",
+  "weight": 1,
+  "cooldown": 30,
+  "when": {
+   "rel_min": {
+    "kiara": 15
+   },
+   "weekday": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "text": "Kiara tiene examen y dejó a medias un trabajo pagado: pasar datos a una hoja de cálculo.",
+  "choices": [
+   {
+    "t": "Hacerlo por ella (3 horas)",
+    "do": {
+     "minutes": 180,
+     "money": 700,
+     "rel": {
+      "kiara": 6
+     },
+     "skill": {
+      "tecnologia": 2,
+      "contabilidad": 2
+     }
+    },
+    "result": "Sacó 94. Dice que la mitad de la nota es tuya."
+   },
+   {
+    "t": "Quedarte estudiando con ella",
+    "do": {
+     "minutes": 120,
+     "rel": {
+      "kiara": 8
+     },
+     "stat": {
+      "conocimiento": 4
+     }
+    },
+    "result": "Terminaron explicándose cosas que ninguno entendía. Y al final las entendieron."
+   },
+   {
+    "t": "Hoy no puedes",
+    "do": {
+     "rel": {
+      "kiara": -2
+     }
+    },
+    "result": "«Tranqui», escribió. Sin emoji."
+   }
+  ]
+ },
+ "temporada": {
+  "title": "Temporada alta",
+  "art": "negocio",
+  "weight": 2,
+  "cooldown": 21,
+  "when": {
+   "business": true
+  },
+  "text": "Se acercan las fiestas y todo el barrio anda comprando. Tu negocio puede aprovecharlo.",
+  "choices": [
+   {
+    "t": "Invertir en promoción (RD$800)",
+    "if": {
+     "money_min": 800
+    },
+    "do": {
+     "money": -800,
+     "business_boost": 6,
+     "business_rep": 3
+    },
+    "result": "Wilkin pasó en el motor con una bocina anunciándote. No se lo pediste, pero funcionó."
+   },
+   {
+    "t": "Dar descuentos a vecinos",
+    "do": {
+     "business_rep": 7,
+     "business_boost": 2
+    },
+    "result": "Menos margen, más cariño. La clientela lo comentó."
+   },
+   {
+    "t": "Seguir normal",
+    "do": {
+     "business_boost": 1
+    },
+    "result": "Un pequeño empujón y ya."
+   }
+  ]
+ },
+ "cliente_molesto": {
+  "title": "Reclamo público",
+  "art": "negocio",
+  "weight": 1.5,
+  "cooldown": 18,
+  "when": {
+   "business": true
+  },
+  "text": "Un cliente está en la puerta de tu negocio diciendo, a todo pulmón, que le vendiste algo dañado.",
+  "choices": [
+   {
+    "t": "Devolverle el dinero y disculparte",
+    "do": {
+     "money": -400,
+     "business_rep": 4,
+     "stat": {
+      "social": 1
+     }
+    },
+    "result": "Se fue calmado. Volvió al otro día con la cuñada."
+   },
+   {
+    "t": "Revisar el producto delante de todos",
+    "chance": 0.5,
+    "chance_skill": {
+     "tecnologia": 0.006,
+     "comercio": 0.006
+    },
+    "win": {
+     "do": {
+      "business_rep": 6,
+      "stat": {
+       "reputacion": 3
+      }
+     },
+     "result": "Estaba enchufado al revés. Hasta él se rio."
+    },
+    "lose": {
+     "do": {
+      "business_rep": -3,
+      "money": -300
+     },
+     "result": "Estaba dañado de verdad. Tocó reponerlo con todo el mundo mirando."
+    }
+   },
+   {
+    "t": "Ignorarlo",
+    "do": {
+     "business_rep": -6
+    },
+    "result": "Los gritos se fueron. Los comentarios se quedaron."
+   }
+  ]
+ },
+ "costura_exito": {
+  "title": "La máquina nueva rinde",
+  "art": "familia",
+  "follow": true,
+  "text": "Mami consiguió el contrato de los uniformes de la escuela. Te esperaba con un sobre.",
+  "choices": [
+   {
+    "t": "Aceptar el sobre",
+    "do": {
+     "money": 3400,
+     "rel": {
+      "milagros": 3
+     }
+    },
+    "result": "«No es regalo, es tu parte». Había más de lo que pusiste."
+   },
+   {
+    "t": "Que lo reinvierta en telas",
+    "do": {
+     "rel": {
+      "milagros": 10
+     },
+     "stat": {
+      "bienestar": 8,
+      "reputacion": 4
+     }
+    },
+    "result": "A la semana había un letrero en la galería: «Creaciones Milagros»."
+   }
+  ]
+ },
+ "costura_falla": {
+  "title": "La máquina dijo hasta aquí",
+  "art": "familia",
+  "follow": true,
+  "text": "La máquina reparada se trancó en medio de un encargo grande.",
+  "choices": [
+   {
+    "t": "Pagar una nueva entre los dos (RD$1,400)",
+    "do": {
+     "money": -1400,
+     "rel": {
+      "milagros": 8
+     }
+    },
+    "result": "Entregó a tiempo, con dos dedos pinchados y mucha dignidad."
+   },
+   {
+    "t": "Ayudarla a coser a mano toda la tarde",
+    "do": {
+     "minutes": 300,
+     "stat": {
+      "energia": -18
+     },
+     "rel": {
+      "milagros": 12
+     },
+     "skill": {
+      "diseno": 3
+     }
+    },
+    "result": "Tus puntadas parecían un camino de hormigas. Pero el pedido salió."
+   }
+  ]
+ },
+ "fello_socio": {
+  "title": "La propuesta de Don Fello",
+  "art": "negocio",
+  "follow": true,
+  "text": "Fello volvió del médico con mejor color. «Tú diste la cara sin que te la pidieran», dice, y saca la libreta. «Vamos a hacer una cosa».",
+  "choices": [
+   {
+    "t": "Aceptar capital para tu propio negocio",
+    "do": {
+     "money": 6000,
+     "rel": {
+      "fello": 5
+     },
+     "flag": "fello_padrino"
+    },
+    "result": "RD$6,000 en billetes de cien, contados dos veces. «Me los devuelves siendo gente»."
+   },
+   {
+    "t": "Pedirle que te enseñe todo",
+    "do": {
+     "skill": {
+      "comercio": 14,
+      "contabilidad": 6
+     },
+     "rel": {
+      "fello": 8
+     },
+     "flag": "fello_mentor"
+    },
+    "result": "Una semana de libretas, suplidores y trucos. Eso no lo da ninguna universidad."
+   },
+   {
+    "t": "Que te consiga descuento con suplidores",
+    "do": {
+     "business_rep": 5,
+     "skill": {
+      "comercio": 5
+     },
+     "rel": {
+      "fello": 4
+     }
+    },
+    "result": "«Dile que vas de parte mía». Resulta que eso abre puertas."
+   }
+  ]
+ },
+ "fello_vende": {
+  "title": "Se vende colmado",
+  "art": "negocio",
+  "follow": true,
+  "text": "Fello puso el cartel de «Se vende» y lo quitó a los dos días. «Me aburrí», explica. Pero contrató ayuda y ahora cierra más temprano los domingos.",
+  "choices": [
+   {
+    "t": "Alegrarte por él",
+    "do": {
+     "rel": {
+      "fello": 5
+     },
+     "stat": {
+      "bienestar": 3
+     }
+    },
+    "result": "Te brindó un refresco. Gratis. Hay testigos."
+   },
+   {
+    "t": "Recordarle que tú también sabes despachar",
+    "do": {
+     "rel": {
+      "fello": 2
+     },
+     "money": 300
+    },
+    "result": "Te pagó una tarde de trabajo y media hora de quejas."
+   }
+  ]
+ },
+ "wilkin_paga": {
+  "title": "Palabra de Wilkin",
+  "art": "amistad",
+  "follow": true,
+  "text": "Wilkin llega sonriendo, con el casco debajo del brazo y un sobre doblado.",
+  "choices": [
+   {
+    "t": "Recibir el dinero",
+    "do": {
+     "money": 2000,
+     "rel": {
+      "wilkin": 5
+     }
+    },
+    "result": "«Dos mil. Los doscientos son por la confianza»."
+   },
+   {
+    "t": "Que lo use para inscribirse en la liga",
+    "do": {
+     "rel": {
+      "wilkin": 18
+     },
+     "stat": {
+      "bienestar": 8
+     },
+     "flag": "wilkin_liga",
+     "schedule": {
+      "event": "wilkin_final",
+      "days": 10
+     }
+    },
+    "result": "Se quedó callado. Wilkin. Callado."
+   }
+  ]
+ },
+ "wilkin_deuda": {
+  "title": "Wilkin en aprietos",
+  "art": "amistad",
+  "follow": true,
+  "text": "Nolasco le retuvo el motor hasta que termine de pagar. Le faltan RD$700.",
+  "choices": [
+   {
+    "t": "Poner los RD$700",
+    "if": {
+     "money_min": 700
+    },
+    "do": {
+     "money": -700,
+     "rel": {
+      "wilkin": 10,
+      "nolasco": 3
+     }
+    },
+    "result": "«Yo sabía que tú no eras de los que miran para otro lado»."
+   },
+   {
+    "t": "Hablar con Nolasco",
+    "chance": 0.5,
+    "chance_skill": {
+     "mecanica": 0.02,
+     "comercio": 0.01
+    },
+    "win": {
+     "do": {
+      "rel": {
+       "wilkin": 8,
+       "nolasco": 5
+      }
+     },
+     "result": "Nolasco aceptó que pague trabajando los sábados. Resulta que tiene buena mano."
+    },
+    "lose": {
+     "do": {
+      "rel": {
+       "wilkin": 1
+      }
+     },
+     "result": "Nolasco te oyó completo y dijo: «No». Al menos fue claro."
+    }
+   }
+  ]
+ },
+ "wilkin_final": {
+  "title": "La final de la liga",
+  "art": "deporte",
+  "follow": true,
+  "text": "Wilkin llegó a la final. Te guardó un asiento en primera fila y te dedicó el triple del tercer cuarto.",
+  "choices": [
+   {
+    "t": "Celebrar con todo el barrio",
+    "do": {
+     "fun": 180,
+     "rel": {
+      "wilkin": 8,
+      "mercedes": 3
+     },
+     "stat": {
+      "bienestar": 12
+     }
+    },
+    "result": "Quedaron segundos. Nadie en Los Framboyanes lo sabe, porque celebraron como primeros."
+   }
+  ]
+ },
+ "biblio_gana": {
+  "title": "La biblioteca se queda",
+  "art": "estudio",
+  "follow": true,
+  "text": "El ayuntamiento no solo mantiene el horario: aprobó una sala de computadoras. Inés entró a la reunión con el barrio detrás.",
+  "choices": [
+   {
+    "t": "Dar un taller gratuito",
+    "do": {
+     "minutes": 120,
+     "skill": {
+      "ensenanza": 6
+     },
+     "stat": {
+      "reputacion": 6
+     },
+     "rel": {
+      "ines": 6
+     }
+    },
+    "result": "Vinieron once personas. La mayor tenía setenta y cuatro años y las mejores preguntas."
+   },
+   {
+    "t": "Celebrar con Inés",
+    "do": {
+     "fun": 60,
+     "rel": {
+      "ines": 8
+     }
+    },
+    "result": "Brindaron con jugo de chinola en vasos de papel."
+   }
+  ]
+ },
+ "biblio_pierde": {
+  "title": "Horario reducido",
+  "art": "estudio",
+  "follow": true,
+  "text": "Recortaron el presupuesto de la biblioteca. Inés sigue abriendo igual, sin que le paguen las horas extra.",
+  "choices": [
+   {
+    "t": "Ofrecerte de voluntario",
+    "do": {
+     "minutes": 120,
+     "rel": {
+      "ines": 10
+     },
+     "stat": {
+      "reputacion": 4
+     },
+     "skill": {
+      "ensenanza": 4
+     }
+    },
+    "result": "«Sabía que volverías», dijo sin levantar la vista del libro."
+   },
+   {
+    "t": "Lamentarlo",
+    "do": {
+     "stat": {
+      "bienestar": -4
+     }
+    },
+    "result": "Pasaste frente a la puerta y caminaste un poco más rápido."
+   }
+  ]
+ },
+ "app_lanza": {
+  "title": "Lanzamiento de Barrio Activo",
+  "art": "tecno",
+  "follow": true,
+  "text": "La aplicación de Kiara está lista. En una semana la usan doscientas personas, incluida Mercedes, que publica más que nadie.",
+  "choices": [
+   {
+    "t": "Ayudar a enseñar a los mayores",
+    "do": {
+     "minutes": 150,
+     "skill": {
+      "ensenanza": 4,
+      "tecnologia": 3
+     },
+     "rel": {
+      "kiara": 8,
+      "chelo": 4
+     },
+     "stat": {
+      "reputacion": 5
+     }
+    },
+    "result": "Papá Chelo aprendió a mandar notas de voz. Fue un error."
+   },
+   {
+    "t": "Buscar anunciantes",
+    "do": {
+     "skill": {
+      "comercio": 4
+     },
+     "money": 1500,
+     "rel": {
+      "kiara": 5
+     },
+     "business_rep": 4
+    },
+    "result": "Fello compró el primer anuncio: «Hay salami»."
+   }
+  ]
+ },
+ "app_bencosme": {
+  "title": "La oferta de Bencosme",
+  "art": "tecno",
+  "follow": true,
+  "text": "Bencosme ofrece comprar la idea de Kiara y dejarla fuera del proyecto. Kiara te pregunta qué hacer.",
+  "choices": [
+   {
+    "t": "«Negocia quedarte dirigiéndola»",
+    "chance": 0.5,
+    "chance_skill": {
+     "comercio": 0.015
+    },
+    "win": {
+     "do": {
+      "rel": {
+       "kiara": 14,
+       "bencosme": 4
+      },
+      "money": 2000
+     },
+     "result": "Kiara dirige el proyecto y te pagó por la asesoría."
+    },
+    "lose": {
+     "do": {
+      "rel": {
+       "kiara": 4
+      }
+     },
+     "result": "Bencosme no cedió. Kiara tampoco. Lo hará por su cuenta."
+    }
+   },
+   {
+    "t": "«Toma el dinero y empieza otra cosa»",
+    "do": {
+     "rel": {
+      "kiara": -6,
+      "bencosme": 5
+     },
+     "money": 1200
+    },
+    "result": "Firmó. Tu comisión llegó puntual. Kiara no te escribió en varios días."
+   }
+  ]
+ },
+ "mural_listo": {
+  "title": "El mural de la cancha",
+  "art": "arte",
+  "follow": true,
+  "text": "Amaneció terminado: Papá Chelo con sus fichas, Mercedes con su caldero, una muchacha con una laptop bajo un framboyán. Y en una esquina, alguien muy parecido a ti.",
+  "choices": [
+   {
+    "t": "Quedarte mirándolo",
+    "do": {
+     "flag": "mural_hecho",
+     "stat": {
+      "bienestar": 15,
+      "reputacion": 4
+     },
+     "rel": {
+      "luisan": 8
+     },
+     "skill": {
+      "diseno": 4
+     }
+    },
+    "result": "La gente pasa más lento por la cancha desde ese día."
+   },
+   {
+    "t": "Organizar una inauguración",
+    "do": {
+     "flag": "mural_hecho",
+     "fun": 120,
+     "stat": {
+      "reputacion": 8
+     },
+     "rel": {
+      "luisan": 10,
+      "mercedes": 4,
+      "wilkin": 3
+     }
+    },
+    "result": "Hubo discurso, sancocho y una cinta cortada con tijeras de barbería."
+   }
+  ]
+ },
+ "mural_logo": {
+  "title": "Un logo muy grande",
+  "art": "arte",
+  "follow": true,
+  "text": "El mural quedó... correcto. El refresco ocupa media pared y Luisán no firma.",
+  "choices": [
+   {
+    "t": "Proponerle otra pared, sin marca",
+    "do": {
+     "flag": "mural_hecho",
+     "minutes": 180,
+     "rel": {
+      "luisan": 14
+     },
+     "skill": {
+      "diseno": 3
+     },
+     "stat": {
+      "reputacion": 3
+     }
+    },
+    "result": "La pared trasera del taller. Más pequeña, mucho mejor. Esa sí la firmó."
+   },
+   {
+    "t": "Decirle que pagaron bien",
+    "do": {
+     "rel": {
+      "luisan": -5
+     }
+    },
+    "result": "«Sí. Pagaron», repitió."
+   }
+  ]
+ },
+ "barrio_reclama": {
+  "title": "Reunión en el parque",
+  "art": "decision",
+  "follow": true,
+  "text": "El barrio se enteró del trato con Bencosme. Mercedes tomó el micrófono y ahora todos te miran a ti.",
+  "choices": [
+   {
+    "t": "Explicar y comprometerte a contratar vecinos",
+    "do": {
+     "stat": {
+      "reputacion": 5,
+      "estres": 8
+     },
+     "rel": {
+      "mercedes": 8,
+      "fello": 4
+     },
+     "flag": "trato_reparado"
+    },
+    "result": "No aplaudieron, pero tampoco se fueron. Es un comienzo."
+   },
+   {
+    "t": "Decir que es tu negocio",
+    "do": {
+     "stat": {
+      "reputacion": -10
+     },
+     "rel": {
+      "mercedes": -6,
+      "chelo": -4
+     },
+     "business_rep": -6
+    },
+    "result": "Tienes razón, y nadie te compró nada esa semana."
+   },
+   {
+    "t": "Devolver el dinero",
+    "if": {
+     "money_min": 15000
+    },
+    "do": {
+     "money": -15000,
+     "stat": {
+      "reputacion": 15
+     },
+     "rel": {
+      "mercedes": 14,
+      "fello": 8,
+      "bencosme": -10
+     }
+    },
+    "result": "Mercedes te abrazó delante de todo el mundo. Bencosme no contestó el mensaje."
+   }
+  ]
+ },
+ "aniversario": {
+  "title": "Dos meses de historia",
+  "art": "fiesta",
+  "once": true,
+  "always": true,
+  "when": {
+   "day_min": 56
+  },
+  "text": "El parque está encendido y alguien puso mesas largas. Papá Chelo levanta el vaso: «A ver, {n}, cuéntanos. ¿Qué has hecho con tu vida?».\n\n{resumen}",
+  "choices": [
+   {
+    "t": "«Y apenas estoy comenzando»",
+    "do": {
+     "fun": 180,
+     "stat": {
+      "bienestar": 20
+     },
+     "flag": "capitulo_uno"
+    },
+    "result": "Fin del primer capítulo. La historia sigue abierta: el barrio amanece mañana, y tú con él."
+   }
+  ]
+ },
+ "pareja_cena": {
+  "title": "Una noche para dos",
+  "art": "amistad",
+  "weight": 3,
+  "cooldown": 12,
+  "when": {
+   "partner": true
+  },
+  "text": "Llevan días cruzándose entre trabajo y pendientes. Tu pareja propone parar el mundo un rato.",
+  "choices": [
+   {
+    "t": "Cena en el Centro (RD$700)",
+    "if": {
+     "money_min": 700
+    },
+    "do": {
+     "money": -700,
+     "fun": 150,
+     "flag": "cena_pareja",
+     "stat": {
+      "bienestar": 10
+     }
+    },
+    "result": "Hablaron de todo menos de dinero. Qué descanso."
+   },
+   {
+    "t": "Cocinar juntos en casa",
+    "do": {
+     "fun": 120,
+     "skill": {
+      "cocina": 2
+     },
+     "stat": {
+      "bienestar": 8
+     }
+    },
+    "result": "Se quemó el arroz. Pidieron empanadas. Noche perfecta."
+   },
+   {
+    "t": "Posponerlo",
+    "do": {
+     "stat": {
+      "bienestar": -5,
+      "estres": 4
+     }
+    },
+    "result": "«Está bien», dijo. No sonó a que estuviera bien."
+   }
+  ]
+ },
+ "w_fila": {
+  "title": "Fila hasta la calle",
+  "art": "trabajo",
+  "work": true,
+  "jobs": [
+   "colmado",
+   "cajero",
+   "vendedor"
+  ],
+  "text": "Se dañó el verifone y hay ocho personas esperando. Una de ellas ya suspiró tres veces.",
+  "choices": [
+   {
+    "t": "Cobrar en efectivo y anotar el resto",
+    "do": {
+     "skill": {
+      "comercio": 1.5,
+      "contabilidad": 1
+     },
+     "stat": {
+      "estres": 3
+     }
+    },
+    "result": "Todo cuadró al centavo. Bueno, casi."
+   },
+   {
+    "t": "Contar chistes hasta que vuelva",
+    "do": {
+     "stat": {
+      "social": 3
+     },
+     "money": 120
+    },
+    "result": "Te dejaron más propina que en toda la semana."
+   }
+  ]
+ },
+ "w_extra": {
+  "title": "¿Puedes quedarte un rato más?",
+  "art": "trabajo",
+  "work": true,
+  "text": "Falta gente y te piden dos horas extra.",
+  "choices": [
+   {
+    "t": "Quedarte",
+    "do": {
+     "minutes": 120,
+     "money": 450,
+     "stat": {
+      "energia": -10,
+      "estres": 5
+     }
+    },
+    "result": "Pagadas en efectivo, antes de irte."
+   },
+   {
+    "t": "Hoy no puedo",
+    "do": {
+     "stat": {
+      "estres": -2
+     }
+    },
+    "result": "Lo entendieron. Mal, pero lo entendieron."
+   }
+  ]
+ },
+ "w_companero": {
+  "title": "El error de otro",
+  "art": "trabajo",
+  "work": true,
+  "text": "Un compañero cometió un error y el supervisor pregunta quién fue.",
+  "choices": [
+   {
+    "t": "Proponer resolverlo entre todos",
+    "do": {
+     "stat": {
+      "reputacion": 3,
+      "social": 2
+     }
+    },
+    "result": "Se arregló en media hora. Tu compañero te invitó a almorzar."
+   },
+   {
+    "t": "Decir la verdad",
+    "do": {
+     "stat": {
+      "reputacion": 1,
+      "social": -2
+     }
+    },
+    "result": "Dijiste la verdad. El almuerzo de ese día fue bastante callado."
+   },
+   {
+    "t": "Echarte la culpa",
+    "do": {
+     "warning": 1,
+     "stat": {
+      "social": 5
+     }
+    },
+    "result": "Te amonestaron, pero alguien ahora te debe una grande."
+   }
+  ]
+ },
+ "w_equipo": {
+  "title": "El equipo no enciende",
+  "art": "tecno",
+  "work": true,
+  "jobs": [
+   "soporte",
+   "programador",
+   "asistente",
+   "contador"
+  ],
+  "text": "Cinco minutos antes de la entrega, el equipo principal muere.",
+  "choices": [
+   {
+    "t": "Diagnosticar con calma",
+    "chance": 0.45,
+    "chance_skill": {
+     "tecnologia": 0.015
+    },
+    "win": {
+     "do": {
+      "raise": 40,
+      "stat": {
+       "reputacion": 4
+      }
+     },
+     "result": "Era el cable de la fuente. Te subieron RD$40 por turno."
+    },
+    "lose": {
+     "do": {
+      "stat": {
+       "estres": 8
+      }
+     },
+     "result": "No volvió. Hubo que rehacer medio informe."
+    }
+   },
+   {
+    "t": "Rehacer todo en tu teléfono",
+    "do": {
+     "minutes": 60,
+     "stat": {
+      "energia": -8,
+      "reputacion": 3
+     }
+    },
+    "result": "Con los pulgares adoloridos, pero a tiempo."
+   }
+  ]
+ }
+}

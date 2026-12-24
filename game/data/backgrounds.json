@@ -1,0 +1,7 @@
+{
+"familia":{"name":"Hijos del barrio","text":"Creciste aquí y todo el mundo te conoce. Más vínculos desde el inicio.","effects":{"rel":{"milagros":10,"mercedes":6,"wilkin":8},"stat":{"social":8}}},
+"campo":{"name":"Del campo a la ciudad","text":"Llegaste del Cibao con unos ahorros y buena mano para cocinar y sembrar.","effects":{"money":1500,"skill":{"cocina":14,"mecanica":4},"stat":{"salud":8,"social":-4},"rel":{"chelo":10}}},
+"estudios":{"name":"Beca en mano","text":"Te graduaste con honores: 30% de beca, pero menos dinero en el bolsillo.","effects":{"money":-2000,"scholarship":30,"stat":{"conocimiento":18,"estres":10},"skill":{"tecnologia":6}}},
+"negocio":{"name":"Familia de comerciantes","text":"Vendiste de todo desde la infancia. Sabes regatear, pero debes un dinerito.","effects":{"skill":{"comercio":16,"contabilidad":5},"debt":800,"stat":{"social":5}}},
+"retorno":{"name":"De vuelta al país","text":"Pasaste unos años fuera y regresas a empezar. Más dinero, menos conocidos.","effects":{"money":3500,"stat":{"social":-6,"bienestar":-8},"rel":{"wilkin":-5,"mercedes":-3},"skill":{"tecnologia":8}}}
+}

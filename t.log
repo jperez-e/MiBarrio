@@ -1,0 +1,41 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK    contenido              104 ms
+OK    efectos                838 ms
+OK    mapas                  10126 ms
+OK    rutinas                8 ms
+OK    movimiento             643 ms
+OK    tiempo                 32 ms
+OK    inventario             3 ms
+OK    economia               3 ms
+OK    empleo                 662 ms
+OK    ascenso                822 ms
+OK    educacion              7159 ms
+       celulares      capital   3500  neto/día   548
+       colmado        capital  24000  neto/día   892
+       cafeteria      capital  32000  neto/día  1516
+       barberia       capital  21000  neto/día  1506
+       computadoras   capital  58000  neto/día  1587
+       restaurante    capital  88000  neto/día  4505
+       transporte     capital  72000  neto/día  2116
+       diseno         capital  46000  neto/día  2631
+       software       capital  98000  neto/día  6292
+OK    negocio                1402 ms
+OK    relaciones             2 ms
+OK    misiones               89 ms
+OK    vivienda               2 ms
+OK    transporte             10 ms
+OK    guardado               698 ms
+OK    migracion              2 ms
+OK    colapso                12 ms
+       trabajo   familia    { "cash": 35898, "net": 35898, "debt": 0, "low": 4984, "bien": 94, "energia": 100, "salud": 100, "turnos": 28, "aprobadas": 0, "misiones": 1 }
+       trabajo   campo      { "cash": 28688, "net": 28688, "debt": 0, "low": 5641, "bien": 94, "energia": 100, "salud": 100, "turnos": 24, "aprobadas": 0, "misiones": 1 }
+       trabajo   estudios   { "cash": 29589, "net": 29589, "debt": 0, "low": 3035, "bien": 93, "energia": 100, "salud": 100, "turnos": 28, "aprobadas": 0, "misiones": 1 }
+       trabajo   negocio    { "cash": 23148, "net": 22348, "debt": 800, "low": 4130, "bien": 94, "energia": 100, "salud": 100, "turnos": 24, "aprobadas": 0, "misiones": 1 }
+       trabajo   retorno    { "cash": 32328, "net": 32328, "debt": 0, "low": 8477, "bien": 94, "energia": 100, "salud": 100, "turnos": 27, "aprobadas": 0, "misiones": 1 }
+       estudio   familia    { "cash": 27872, "net": 27186, "debt": 686, "low": 952, "bien": 53, "energia": 100, "salud": 100, "turnos": 28, "aprobadas": 4, "misiones": 1 }
+       negocio   familia    { "cash": 24568, "net": 24568, "debt": 0, "low": 5034, "bien": 53, "energia": 100, "salud": 100, "turnos": 24, "aprobadas": 0, "misiones": 1 }
+       desastre  familia    { "cash": 0, "net": -3750, "debt": 3750, "low": 0, "bien": 94, "energia": 100, "salud": 0, "turnos": 0, "aprobadas": 0, "misiones": 0 }
+OK    vidas                  22009 ms
+OK    sin_bloqueo_economico  2299 ms
+RESULTADO: 1048 comprobaciones correctas, 0 fallos

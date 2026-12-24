@@ -1,0 +1,5 @@
+{
+"bicicleta":{"name":"Bicicleta","price":3200,"speed":1.55,"repair":8,"travel":45,"fuel":0,"weekly":0,"text":"Sin combustible. Permite trabajar de repartidor."},
+"motor":{"name":"Motocicleta","price":28000,"speed":2.1,"repair":60,"travel":14,"fuel":45,"weekly":250,"text":"Ágil y rendidora. Lleva casco siempre."},
+"carro":{"name":"Carro usado","price":145000,"speed":2.4,"repair":220,"travel":15,"fuel":110,"weekly":900,"text":"Cuatro gomas, aire y mucha responsabilidad."}
+}

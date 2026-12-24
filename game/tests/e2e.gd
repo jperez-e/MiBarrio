@@ -13,6 +13,17 @@ func ok(c: bool, t: String) -> void:
 
 func wait(t := 0.3) -> void: await get_tree().create_timer(t).timeout
 
+func until(c: Callable, secs := 8.0) -> bool:
+	var end := Time.get_ticks_msec() + int(secs * 1000)
+	while not c.call():
+		if Time.get_ticks_msec() > end: return false
+		await get_tree().process_frame
+	await wait(0.35)
+	return true
+
+func scene(n: String) -> bool:
+	return await until(func() -> bool: return get_tree().current_scene != null and get_tree().current_scene.name == n)
+
 func touch(p: Vector2, on: bool, i := 0) -> void:
 	var e := InputEventScreenTouch.new()
 	e.position = _win(p)
@@ -45,6 +56,7 @@ func find(text: String, n: Node = null) -> Button:
 	return null
 
 func press(text: String) -> bool:
+	await until(func() -> bool: return find(text) != null, 1.5)
 	var b := find(text)
 	if b == null:
 		print("     (no se encontró el botón «%s»)" % text)
@@ -94,15 +106,14 @@ func _ready() -> void:
 	print("Menú y creación")
 	ok(await press("Nueva partida"), "abre nueva partida")
 	ok(await press("Usar"), "elige espacio")
-	await wait(0.8)
-	ok(get_tree().current_scene.name == "Creator", "llega al creador")
+	ok(await scene("Creator"), "llega al creador")
 	ok(await press("Siguiente"), "sin nombre")
 	ok(get_tree().current_scene.page == 0, "exige nombre")
 	get_tree().current_scene.cfg.name = "Toque"
 	await press("Siguiente")
 	await press("Siguiente")
 	await press("Empezar mi historia")
-	await wait(1.2)
+	await scene("Game")
 	g = get_tree().current_scene as Game
 	ok(g != null and Sim.vitals.name == "Toque", "empieza la historia")
 	await press("Entendido")
@@ -116,6 +127,15 @@ func _ready() -> void:
 		await wait(0.06)
 	await wait(0.5)
 	ok(g.player.cell.distance_to(a) > 0.4, "el joystick táctil mueve al personaje")
+	var phone: Vector2 = g.hud._buttons[0].get_global_rect().get_center()
+	touch(phone, true, 1) # segundo dedo sin soltar el joystick
+	await wait(0.06)
+	touch(phone, false, 1)
+	await wait(0.2)
+	ok(g.stack.size() == 1 and g.stack[0] is Phone, "botones con el segundo dedo mientras camina")
+	while not g.stack.is_empty():
+		g.go_back()
+		await wait(0.2)
 	touch(Vector2(312, 576), false)
 	await wait(0.2)
 	a = g.player.cell
@@ -124,13 +144,11 @@ func _ready() -> void:
 	print("Casa -> calle -> colmado")
 	await walk(Vector2(float(g.map.def.exit) + 0.5, g.map.h - 0.5))
 	await tap(get_viewport().get_canvas_transform() * Iso.to_px(Vector2(g.map.def.exit + 0.5, g.map.h + 0.6)))
-	await wait(1.6)
-	ok(g.map.id == "barrio", "sale a la calle")
+	ok(await until(func() -> bool: return g.map.id == "barrio" and not g.busy), "sale a la calle")
 	var door: Dictionary = g.map.doors.filter(func(d: Dictionary) -> bool: return d.to == "colmado")[0]
 	await walk(Vector2(door.door[0] + 0.5, door.door[1] + 0.6))
 	await press("Entrar")
-	await wait(1.2)
-	ok(g.map.id == "colmado", "entra al colmado")
+	ok(await until(func() -> bool: return g.map.id == "colmado" and not g.busy), "entra al colmado")
 	var spot: Dictionary = g.map.spots.filter(func(s: Dictionary) -> bool: return s.act.type == "shop")[0]
 	await walk(spot.rect.get_center() + Vector2(0, spot.rect.size.y / 2.0 + 0.6))
 	await key(KEY_E)
@@ -198,10 +216,9 @@ func _ready() -> void:
 	await wait(1.5)
 	ok(not g.stack.is_empty() and Sim.clock.minute == t, "Atrás abre pausa y el tiempo se detiene")
 	await press("Guardar y salir")
-	await wait(1.4)
-	ok(get_tree().current_scene.name == "MainMenu", "vuelve al menú")
+	ok(await scene("MainMenu"), "vuelve al menú")
 	ok(await press("Continuar"), "ofrece continuar")
-	await wait(1.4)
+	await scene("Game")
 	g = get_tree().current_scene as Game
 	ok(g != null and Sim.jobs.current == "colmado" and Sim.vitals.name == "Toque", "continúa la partida guardada")
 	print("Dormir y baloncesto")

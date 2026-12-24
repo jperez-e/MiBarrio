@@ -25,6 +25,7 @@ var _root: MarginContainer
 var _weather: Label
 var _right: VBoxContainer
 var _shown_money := 0
+var _buttons: Array[Button] = []
 
 func _ready() -> void:
 	theme = UiKit.theme()
@@ -78,6 +79,7 @@ func _ready() -> void:
 		b.add_theme_constant_override("icon_max_width", 52)
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		row.add_child(b)
+		_buttons.append(b)
 		if d[0] == "ui_telefono":
 			_badge = UiKit.label("", 18, UiKit.CREAM, false)
 			_badge.add_theme_stylebox_override("normal", UiKit.box(UiKit.CORAL, 12, 0, UiKit.INK, 4))

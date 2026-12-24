@@ -151,3 +151,39 @@ func s_especial() -> void:
 	g._decor._hover(Vector2i(2, 5))
 	await wait(0.2)
 	await shot("x_decorar")
+
+func s_pantallas() -> void: ## proporciones: 20:9 (POCO X7 Pro), 4:3, 21:9 y texto muy grande
+	for r: Vector2i in [Vector2i(1808, 813), Vector2i(1024, 768), Vector2i(1680, 720)]:
+		get_window().size = r
+		await start("barrio", Vector2(35.5, 29.5), 16)
+		await shot("r_%d" % r.x)
+		Settings.values.text_scale = 1.25
+		for n: String in ["mochila", "escuela", "dialogo", "creador"]:
+			if n == "creador": break
+			g.open({"mochila": CharacterPanel.new("Estado"), "escuela": SchoolPanel.new("biblioteca"), "dialogo": Conversation.new("ines")}[n])
+			await wait(0.6)
+			await shot("r_%d_%s" % [r.x, n])
+			await close_all()
+		Settings.values.text_scale = 1.0
+
+func s_rendimiento() -> void: ## medición real en esta máquina, sin límite de cuadros
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	for c: Array in [["barrio", 12], ["barrio", 21], ["centro", 12], ["centro", 21], ["casa_familia", 10]]:
+		await start(c[0], Vector2(17.5, 12.5) if c[0] != "casa_familia" else Vector2(-1, -1), c[1])
+		Engine.max_fps = 0
+		await wait(0.5)
+		var t := PackedFloat32Array()
+		var dir := Vector2.RIGHT
+		var end := Time.get_ticks_msec() + 6000
+		var last := Time.get_ticks_usec()
+		while Time.get_ticks_msec() < end:
+			g.hud.controls.dir = dir.rotated(Time.get_ticks_msec() / 900.0)
+			await get_tree().process_frame
+			var now := Time.get_ticks_usec()
+			t.append((now - last) / 1000.0)
+			last = now
+		t.sort()
+		var sum := 0.0
+		for x in t: sum += x
+		print("%-14s %02d h  %6.1f FPS  mediana %.1f ms  p99 %.1f ms  nodos %d  dibujos %d  mem %.0f MB  tex %.0f MB" % [c[0], c[1], 1000.0 * t.size() / sum, t[t.size() / 2], t[int(t.size() * 0.99)], Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.MEMORY_STATIC) / 1e6, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1e6])

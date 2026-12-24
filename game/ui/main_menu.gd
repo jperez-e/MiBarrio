@@ -71,7 +71,7 @@ func _ready() -> void:
 		var p := SettingsPanel.new()
 		p.diag.connect(func() -> void: add_child(DiagPanel.new()))
 		add_child(p)))
-	v.add_child(UiKit.button("Créditos", func() -> void: add_child(InfoPanel.new("Créditos", "MI BARRIO\nDiseño, código, arte y sonido originales de este proyecto.\n\nLa ciudad, los personajes, las instituciones y las marcas son ficticios. La economía del juego no es asesoría financiera.\n\nHecho con Godot Engine (licencia MIT), © Juan Linietsky, Ariel Manzur y colaboradores.", [], "ui_estrella"))))
+	v.add_child(UiKit.button("Créditos", func() -> void: add_child(InfoPanel.new("Créditos", "MI BARRIO\nDiseño, código, arte y sonido originales de este proyecto.\n\nLa ciudad, los personajes, las instituciones y las marcas son ficticios. La economía del juego no es asesoría financiera.\n\nHecho con Godot Engine (licencia MIT), © Juan Linietsky, Ariel Manzur y colaboradores.", [{"t": "Ver licencia de Godot", "cb": func() -> void: add_child(InfoPanel.new("Licencia de Godot", Engine.get_license_text(), [], "", 1000))}, {"t": "Cerrar", "kind": "primary"}], "ui_estrella"))))
 	v.add_child(UiKit.button("Salir", Flow.quit, "ghost"))
 	v.add_child(UiKit.label("v%s · funciona sin internet" % Diag.version(), 16, Color("a9c8c0"), false))
 	if Diag.previous_crash and not Sim.has_meta("crash_notice"):

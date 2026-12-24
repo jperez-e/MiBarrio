@@ -2,6 +2,9 @@ extends SceneTree
 ## Mosaico de capturas: -s res://tools/montage.gd -- salida.png columnas ancho a.png b.png ...
 func _init() -> void:
 	var a := OS.get_cmdline_user_args()
+	if a.size() < 4:
+		quit(1)
+		return
 	var cols := int(a[1])
 	var w := int(a[2])
 	var f := a.slice(3)

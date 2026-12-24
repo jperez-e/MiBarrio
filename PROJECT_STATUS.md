@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión 0.2.0 · 24-12-2026 · Godot 4.7.2 · rama `main` (la 0.1.0 está publicada en GitHub; la 0.2.0, todavía solo en local).
+Versión 0.2.0 · 24-12-2026 · Godot 4.7.2 · rama `main` (publicada en GitHub; instaladores en la rama `descargas`).
 
 | Fase | Estado |
 |---|---|

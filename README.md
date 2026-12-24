@@ -6,10 +6,10 @@ Simulador de vida isométrico, original y sin conexión, hecho con Godot 4.
 - Desarrollar: [estado](PROJECT_STATUS.md), [arquitectura](ARCHITECTURE.md), [tareas](TASKS.md)
 - Comprobar: `./probar.sh` · Exportar: `./exportar.sh`
 
-## Descargar (0.1.0)
+## Descargar (0.2.0)
 
 - **Android (ARM64, Android 7 o superior):** [MiBarrio.apk](https://github.com/jperez-e/MiBarrio/raw/descargas/MiBarrio.apk)
 - **Windows (64 bits):** [MiBarrio-Windows.zip](https://github.com/jperez-e/MiBarrio/raw/descargas/MiBarrio-Windows.zip) — descomprime y abre `MiBarrio.exe`
 - [Sumas SHA-256](https://github.com/jperez-e/MiBarrio/raw/descargas/SHA256SUMS.txt)
 
-Probada en Windows y en un teléfono Android. El `.exe` no lleva firma digital, así que Windows puede mostrar un aviso al abrirlo. Consulta las [limitaciones conocidas](KNOWN_LIMITATIONS.md).
+Probada en Windows; la 0.1.0 también en un teléfono Android. El `.exe` no lleva firma digital, así que Windows puede mostrar un aviso al abrirlo. Consulta las [limitaciones conocidas](KNOWN_LIMITATIONS.md).

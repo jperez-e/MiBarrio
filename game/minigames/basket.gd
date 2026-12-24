@@ -158,7 +158,7 @@ func _paint() -> void:
 	view.draw_line(Vector2(hoop.x - 38, hoop.y), Vector2(hoop.x + 42, hoop.y), UiKit.CORAL, 8)
 	# jugador
 	var f := 1 if flying and _wait < 0.4 else 0
-	view.draw_texture_rect_region(player_tex, Rect2(home.x - 90, floor_y - 190, 134, 201), Rect2(f * 24, 0, 24, 36))
+	view.draw_texture_rect_region(player_tex, Rect2(home.x - 90, floor_y - 190, 134, 201), Rect2(f * 96, 0, 96, 144))
 	view.draw_texture_rect(ball_tex, Rect2(ball - Vector2(24, 24), Vector2(48, 48)), false)
 	# barra de fuerza
 	var bx := 30.0

@@ -18,13 +18,16 @@ func setup(m: MapView, at: Vector2, l: Dictionary) -> void:
 	look = l
 	var sh := Sprite2D.new()
 	sh.texture = load("res://assets/ui/brillo.png")
-	sh.modulate = Color(0.08, 0.05, 0.15, 0.55)
-	sh.scale = Vector2(0.32, 0.16)
+	sh.modulate = Color(0.05, 0.05, 0.12, 0.75)
+	sh.scale = Vector2(0.3, 0.14)
+	sh.position = Vector2(2, 0)
 	add_child(sh)
 	sprite = Sprite2D.new()
-	sprite.hframes = 4
+	sprite.hframes = CharPainter.COLS
+	sprite.scale = Vector2.ONE / CharPainter.S
 	sprite.vframes = 2
-	sprite.offset = Vector2(0, -16)
+	sprite.offset = Vector2(0, -16 * CharPainter.S)
+	sprite.self_modulate = Color(1.2, 1.17, 1.12) # luz de relleno: el rostro se lee también a contraluz
 	add_child(sprite)
 	refresh_look()
 	position = Iso.to_px(cell)
@@ -60,8 +63,8 @@ func animate(delta: float) -> void:
 	var back := facing.y < -0.12
 	sprite.flip_h = facing.x < 0
 	if moving:
-		_t += delta * (3.2 + speed * 1.3)
-		sprite.frame = (4 if back else 0) + int(_t) % 4
+		_t += delta * speed * 3.1 # la zancada sigue a la velocidad: los pies no patinan
+		sprite.frame = (CharPainter.COLS if back else 0) + 1 + int(_t) % 8
 	else:
 		_t = 0.0
-		sprite.frame = 4 if back else 0
+		sprite.frame = CharPainter.COLS if back else 0

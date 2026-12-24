@@ -23,6 +23,7 @@ func fill() -> void:
 	_toggle("Joystick a la derecha", "touch_swap")
 	_toggle("Vibración", "vibrate")
 	add(UiKit.section("Juego"))
+	_toggle("Camino guía en el suelo", "guide")
 	_choice("Velocidad del tiempo", "time_scale", [[0.5, "Tranquila"], [1.0, "Normal"], [2.0, "Rápida"]])
 	add(UiKit.button("Diagnóstico y rendimiento", func() -> void: diag.emit(), "gold"))
 

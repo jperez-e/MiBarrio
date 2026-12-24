@@ -66,5 +66,5 @@ func _update() -> void:
 	_face.texture = PortraitPainter.texture(look, "feliz")
 	var t := AtlasTexture.new()
 	t.atlas = CharPainter.sheet(look)
-	t.region = Rect2(0, 0, CharPainter.W, CharPainter.H)
+	t.region = Rect2(0, 0, CharPainter.W * CharPainter.S, CharPainter.H * CharPainter.S)
 	_body.texture = t

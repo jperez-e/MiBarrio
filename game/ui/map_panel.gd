@@ -16,6 +16,8 @@ func fill() -> void:
 			sector = s
 			refresh(), "primary" if s == sector else "ghost"), 200))
 	add(row)
+	var st := Guide.step(Sim.quests.tracked)
+	if st: text("Objetivo: %s%s" % [st.text, "  —  " + st.place if st.get("place", "") else ""], 20, UiKit.CORAL)
 	var v := Plan.new()
 	v.sector = sector
 	add(v)
@@ -24,11 +26,11 @@ class Plan extends Control:
 	var sector := ""
 	const COL := {"hierba": "7fb45c", "acera": "dccfae", "asfalto": "6b6878", "raya_x": "6b6878", "raya_y": "6b6878", "cebra_x": "cfc9bc", "tierra": "bf9263", "adoquin": "cc805e", "cancha": "3f8f86"}
 	func _init() -> void:
-		custom_minimum_size = Vector2(0, 470)
+		custom_minimum_size = Vector2(0, 440)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _pt(x: float, y: float) -> Vector2:
 		var m: Dictionary = Content.maps[sector]
-		var k := minf(size.x / (m.w + m.h), 470.0 / ((m.w + m.h) * 0.5))
+		var k := minf(size.x / (m.w + m.h), 440.0 / ((m.w + m.h) * 0.5))
 		var ox: float = size.x / 2.0 - (m.w - m.h) * 0.5 * k
 		return Vector2(ox + (x - y) * k, (x + y) * k * 0.5)
 	func _quad(x: float, y: float, w: float, h: float, c: Color) -> void:
@@ -52,7 +54,7 @@ class Plan extends Control:
 			mm = Content.maps[mm].out[0]
 		var q: String = Sim.quests.tracked
 		if q and Sim.quests.is_active(q):
-			var g: Dictionary = Sim.quests.current_goal(q)
+			var g := Guide.step(q)
 			if g.has("at"):
 				var gm: String = g.at[0]
 				var gp := Vector2(g.at[1], g.at[2])

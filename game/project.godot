@@ -4,7 +4,7 @@ config_version=5
 
 config/name="Mi Barrio"
 config/description="Tu historia comienza aquí."
-config/version="0.1.0"
+config/version="0.2.0"
 run/main_scene="res://ui/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/quit_on_go_back=false
@@ -61,7 +61,7 @@ locale/fallback="es"
 
 [rendering]
 
-textures/canvas_textures/default_texture_filter=0
+textures/canvas_textures/default_texture_filter=1
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true

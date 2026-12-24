@@ -1,132 +1,90 @@
 extends SceneTree
-## Genera todos los recursos gráficos originales de Mi Barrio.
-## Uso: godot --headless --path game -s res://tools/gen_art.gd
+## Primera etapa del arte original: geometría y materiales a 4x, con la posición 3D de cada píxel.
+## Deja archivos intermedios en arte_tmp/ que game/tools/arte/*.js iluminan y empaquetan. Uso: ./generar_arte.sh
 
+const RES := 4
+const TMP := "res://../arte_tmp/"
 var P: Painter
 var lit: Array = [] ## regiones que brillan de noche: [tipo, a0, a1, plano, z0, z1, color]
-const WOOD := Color("a8693c")
-const DARKWOOD := Color("74452c")
-const METAL := Color("8f9aa3")
-const WHITE := Color("f4ecdc")
+const WOOD := Color("9a6239")
+const DARKWOOD := Color("5e3a26")
+const METAL := Color("8f979c")
+const WHITE := Color("f1ebdf")
 const GLASS := Color("7fc4d4")
-const LEAF := Color("4f9a45")
-const GLOW := Color("ffd98a")
+const LEAF := Color("4b7f3a")
+const GLOW := Color("ffd08a")
 
 func _init() -> void:
 	for d in ["tiles", "buildings", "props", "interiors", "ui"]:
 		DirAccess.make_dir_recursive_absolute("res://assets/" + d)
-	tiles()
-	buildings()
-	props()
-	interiors()
-	icons()
-	app_icon()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(TMP))
+	Painter.S = RES
+	var want := OS.get_cmdline_user_args()
+	for f in ["buildings", "props", "interiors", "icons", "app_icon"]:
+		if want.is_empty() or f in want: call(f)
 	print("ARTE OK")
 	quit()
 
 func save(img: Image, path: String) -> void:
 	img.save_png("res://assets/" + path)
 
+## Guarda color y posición recortados al contenido.
+func dump(id: String, q: Painter, extra := {}) -> void:
+	var r := q.img.get_used_rect()
+	var b := PackedByteArray()
+	for y in range(r.position.y, r.end.y):
+		var k := (y * q.iw + r.position.x) * 4
+		b.append_array(q.buf.slice(k, k + r.size.x * 4).to_byte_array())
+	var f := FileAccess.open(ProjectSettings.globalize_path(TMP) + id + ".raw", FileAccess.WRITE)
+	var h := {"id": id, "iw": r.size.x, "ih": r.size.y, "ox": q.ox - r.position.x / float(RES), "oy": q.oy - r.position.y / float(RES)}
+	h.merge(extra)
+	var j := JSON.stringify(h).to_utf8_buffer()
+	f.store_32(j.size())
+	f.store_buffer(j)
+	f.store_buffer(q.img.get_region(r).get_data())
+	f.store_buffer(b)
+
 static func n2(x: float, y: float, s := 0) -> float: return Painter.hash2(int(x) + s * 131, int(y) + s * 57)
-
-# --- suelos -----------------------------------------------------------------
-
-const TILES := ["hierba", "acera", "asfalto", "raya_x", "raya_y", "cebra_x", "tierra", "adoquin", "cancha", "mosaico", "mosaico2", "madera", "ceramica", "ajedrez", "cemento", "marmol", "alfombra_of"]
-
-func tiles() -> void:
-	var atlas := Image.create_empty(32 * 4, 16 * TILES.size(), false, Image.FORMAT_RGBA8)
-	for t in TILES.size():
-		for v in 4:
-			var p := Painter.new(32, 16, 16, 0)
-			var kind: String = TILES[t]
-			p.top(0, 1, 0, 1, 0, func(u: float, w: float) -> Color: return tile_color(kind, int(u), int(w), v))
-			if kind == "hierba":
-				for i in 3 + v:
-					var gx := 8 + int(n2(i, v, 3) * 16)
-					var gy := 4 + int(n2(i, v, 9) * 8)
-					p.px(gx, gy, Color("8cc45a")); p.px(gx, gy + 1, Color("4a8a40"))
-				if v == 3:
-					p.px(13, 8, Color("ffe08a")); p.px(20, 6, Color("f7a8b8"))
-			atlas.blit_rect(p.img, Rect2i(0, 0, 32, 16), Vector2i(v * 32, t * 16))
-	save(atlas, "tiles/suelos.png")
-
-func tile_color(k: String, u: int, w: int, v: int) -> Color:
-	var n := n2(u, w, v)
-	match k:
-		"hierba":
-			var c := Color("6bab4c")
-			return Painter.shade(c, 1.07) if n > 0.88 else (Painter.shade(c, 0.93) if n < 0.12 else c)
-		"acera":
-			var c := Color("d3c4a6")
-			if u == 0 or w == 0: return Color("b8a786")
-			if u == 1 or w == 1: return Color("e2d6bb")
-			return Painter.shade(c, 0.95) if n < 0.06 else c
-		"asfalto", "raya_x", "raya_y", "cebra_x":
-			var c := Color("5d5a69")
-			if n > 0.93: c = Color("696676")
-			elif n < 0.07: c = Color("53505f")
-			if k == "raya_x" and w in [7, 8] and u < 10: c = Color("f0c75a")
-			if k == "raya_y" and u in [7, 8] and w < 10: c = Color("f0c75a")
-			if k == "cebra_x" and u % 8 < 4: c = Color("e8e2d4")
-			return c
-		"tierra":
-			var c := Color("b98a5a")
-			return Color("a77a4d") if n < 0.12 else (Color("c99c6b") if n > 0.9 else c)
-		"adoquin":
-			var row := w / 4
-			var off := 4 if row % 2 == 1 else 0
-			if w % 4 == 0 or (u + off) % 8 == 0: return Color("a8624a")
-			return Color("cf8562") if n2((u + off) / 8, row, v) > 0.5 else Color("c67a58")
-		"cancha": return Color("3f8f86") if n > 0.05 else Color("3a857c")
-		"mosaico": # mosaico hidráulico criollo
-			var a := absi(u - 8) + absi(w - 8)
-			if u == 0 or w == 0: return Color("cdb996")
-			if a < 3: return Color("d9694a")
-			if a == 5 or a == 6: return Color("4f9a98")
-			return Color("f0e2c4")
-		"mosaico2":
-			if (u / 8 + w / 8) % 2 == 0:
-				return Color("e9b45e") if absi(u % 8 - 4) + absi(w % 8 - 4) < 3 else Color("f3e6cb")
-			return Color("6fae9f") if absi(u % 8 - 4) + absi(w % 8 - 4) < 3 else Color("dfeadb")
-		"madera":
-			if w % 4 == 0: return Color("8f5a36")
-			if u == (w / 4 * 5 + v * 3) % 16: return Color("8f5a36")
-			return Color("bb7d4d") if n2(w / 4, v) > 0.5 else Color("b27446")
-		"ceramica": return Color("c9d2cf") if u == 0 or w == 0 else (Color("e8ece6") if n > 0.1 else Color("dfe4de"))
-		"ajedrez": return Color("e9dfca") if (u / 8 + w / 8) % 2 == 0 else Color("5b6f7a")
-		"cemento": return Color("a9a49a") if n > 0.1 else Color("9b968c")
-		"marmol": return Color("d8d2c8") if u == 0 or w == 0 else (Color("dcd9d6") if absi(u - w + v * 3 - 4) < 1 else Color("f0ece4"))
-		"alfombra_of": return Color("56738a") if (u + w) % 4 != 0 else Color("4f6a80")
-	return Color.MAGENTA
 
 # --- componentes arquitectónicos ---------------------------------------------
 
 func wall_fn(style: String, c: Color, h: float, dark: float) -> Callable:
 	return func(u: float, z: float) -> Color:
-		var iu := int(u)
-		var iz := int(z)
 		var k := dark
-		if iz < 5: k *= 0.72 # zócalo
-		elif iz == 5: k *= 1.12
-		elif iz >= int(h) - 2: k *= 0.86
+		var q := c
+		var face := 40.0 if dark < 0.9 else 0.0
+		# estuco: manchas amplias, grano fino, humedad en la base y chorreras bajo el techo
+		var broad := Painter.nz(u * 0.05 + face, z * 0.05)
+		k *= 1.0 + broad * 0.09 + Painter.nz(u * 0.9, z * 0.9 + face) * 0.05
 		match style:
 			"tabla":
-				if iz % 4 == 0 and iz > 5: k *= 0.88
-			"block":
-				if iz % 6 == 0 or (iu + (iz / 6 % 2) * 6) % 12 == 0: k *= 0.92
-			"ladrillo":
-				if iz % 4 == 0 or (iu + (iz / 4 % 2) * 4) % 8 == 0: k *= 0.86
+				var v := fposmod(z, 4.0) / 4.0
+				k *= 0.62 if v < 0.1 else (1.08 if v > 0.88 else 0.95 + v * 0.08)
+				k *= 1.0 + Painter.nz(u * 0.06, floorf(z / 4.0) * 7.0 + z * 0.5) * 0.09
+				if fposmod(u + floorf(z / 4.0) * 23.0, 47.0) < 0.35: k *= 0.7
+			"block", "ladrillo":
+				var bh := 6.0 if style == "block" else 3.0
+				var bw := 12.0 if style == "block" else 8.0
+				var row := floorf(z / bh)
+				var bu := fposmod(u + row * bw / 2.0, bw)
+				var bz := fposmod(z, bh)
+				k *= 0.95 + 0.1 * Painter.hash2(int((u + row * bw / 2.0) / bw), int(row) + int(face))
+				if bu < 0.4 or bz < 0.4: k *= 0.8
+				elif bz > bh - 0.4: k *= 1.07
 			"vidrio":
-				if iz > 5:
-					if iz % 14 < 2 or iu % 8 == 0: return Painter.shade(c, k)
-					var g := GLASS if (iu / 8 + iz / 14) % 3 != 0 else Color("9ad6de")
-					if (iu + iz) % 16 < 3: g = Color("c4ecec")
-					return Painter.shade(g, dark)
-			_:
-				var n := n2(iu / 2, iz / 2, 5)
-				if n > 0.96: k *= 0.95
-				elif n < 0.03: k *= 1.05
-		return Painter.shade(c, k)
+				if z > 5:
+					var m := fposmod(z, 14.0)
+					var n := fposmod(u, 8.0)
+					if m < 1.4 or n < 0.7: return Painter.shade(c, k * (1.25 if m > 1.0 or n > 0.5 else 0.9))
+					var pane := Painter.hash2(int(u / 8.0), int(z / 14.0) + int(face))
+					var sky := Color("35566e").lerp(Color("a8cfe0"), clampf(z / 170.0 + Painter.nz(u * 0.03 + pane, z * 0.02) * 0.5 + pane * 0.15, 0, 1))
+					return Painter.shade(sky, dark * (1.0 + 0.12 * m / 14.0))
+		var damp := smoothstep(11.0, 0.0, z + Painter.nz(u * 0.12, 5.0 + face) * 7.0)
+		q = q.lerp(Color("5b5140"), damp * 0.38)
+		var streak := maxf(0.0, Painter.nz(u * 0.35 + face, z * 0.015)) * smoothstep(h * 0.35, h, z)
+		q = q.lerp(Color("4c463d"), streak * 0.42)
+		if z < 3.0: k *= 0.82 # zócalo
+		return Painter.shade(q, k)
 
 func walls(x: float, y: float, w: float, d: float, z: float, h: float, c: Color, style := "liso") -> void:
 	P.left(x, x + w, y + d, z, z + h, wall_fn(style, c, h, 1.0))
@@ -136,108 +94,172 @@ func facade(face: String, a0: float, a1: float, plane: float, z0: float, z1: flo
 	if face == "L": P.left(a0, a1, plane, z0, z1, fill)
 	else: P.right(a0, a1, plane, z0, z1, fill)
 
+## Vidrio con interior en penumbra, cielo reflejado y sombra del marco hundido.
+func glass_px(u: float, v: float, w: float, h: float, k: float, seed_: float) -> Color:
+	var q := Color("20323c").lerp(Color("5f8798"), clampf(v / h * 0.75 + Painter.nz(u * 0.08 + seed_, v * 0.08) * 0.4, 0, 1))
+	var band := fposmod(u * 0.8 + v * 1.1 + seed_ * 9.0, 30.0)
+	if band < 5.0: q = q.lerp(Color("cfe6ee"), 0.42)
+	elif band < 7.0 and band > 6.0: q = q.lerp(Color("cfe6ee"), 0.3)
+	if h - v < 2.0: q = q.darkened(0.5 * (1.0 - (h - v) / 2.0))
+	if u < 1.2: q = q.darkened(0.35)
+	return Painter.shade(q, k)
+
 func win(face: String, a: float, plane: float, z: float, w := 12, h := 13, frame := WHITE, bars := false, curtain := Color(0, 0, 0, 0)) -> void:
-	var k := 1.0 if face == "L" else 0.8
+	var k := 1.0 if face == "L" else 0.76
+	var seed_ := a * 3.7 + z * 0.3
+	facade(face, a - 0.5 / 16.0, a + (w + 0.5) / 16.0, plane, z - 0.5, z + h + 0.8, func(u: float, v: float) -> Color:
+		return Painter.shade(frame, k * (0.88 if v > h else 1.0)))
 	facade(face, a, a + w / 16.0, plane, z, z + h, func(u: float, v: float) -> Color:
-		var iu := int(u)
-		var iv := int(v)
-		if iu < 1 or iu >= w - 1 or iv < 1 or iv >= h - 1: return Painter.shade(frame, k)
-		if bars and (iu % 3 == 1 or iv == h / 2): return Painter.shade(Color("f0f0ea"), k * 0.92)
-		if curtain.a > 0 and (iv > h - 5 or iu < 3 or iu > w - 4): return Painter.shade(curtain, k)
-		if iu == w / 2 and not bars: return Painter.shade(frame, k)
-		return Painter.shade(Color("a9dbe0") if (iu + iv) % 9 < 3 else Color("5c98ad"), k))
-	facade(face, a - 1 / 16.0, a + (w + 1) / 16.0, plane, z - 2, z, Painter.shade(frame, k * 0.85))
+		var e := minf(minf(u, w - u), minf(v, h - v))
+		if e < 0.9: return Painter.shade(frame, k * (0.8 if e > 0.65 else (1.04 if v < 1.0 or w - u < 1.0 else 0.94)))
+		if bars and (fposmod(u, 2.0) < 0.45 or absf(v - h * 0.5) < 0.3): return Painter.shade(Color("e4e2da"), k * (1.0 if fposmod(u, 2.0) < 0.25 else 0.8))
+		var mid := absf(u - w / 2.0) if w < 26 else absf(fposmod(u, 11.0) - 0.4)
+		if mid < 0.45 and not bars: return Painter.shade(frame, k * (0.95 if mid < 0.3 else 0.72))
+		var q := glass_px(u - 0.9, v - 0.9, w - 1.8, h - 1.8, k, seed_)
+		if curtain.a > 0 and (u < w * 0.27 or u > w * 0.73 or v > h - 3.5):
+			var fold := 0.85 + 0.2 * sin(u * 3.2)
+			q = q.lerp(Painter.shade(curtain, k * fold), 0.72)
+		return q)
+	# alféizar con su sombra
+	facade(face, a - 1 / 16.0, a + (w + 1) / 16.0, plane, z - 2, z, func(u: float, v: float) -> Color: return Painter.shade(frame, k * (0.98 if v > 0.9 else 0.72)))
+	facade(face, a - 0.5 / 16.0, a + (w + 0.5) / 16.0, plane, z - 4, z - 2, func(_u: float, v: float) -> Color: return Color(0.08, 0.07, 0.1, 0.26 * v / 2.0))
 	lit.append([face, a + 1 / 16.0, a + (w - 1) / 16.0, plane, z + 1, z + h - 1, GLOW])
 
 func shutter_win(face: String, a: float, plane: float, z: float, c: Color) -> void:
 	win(face, a, plane, z, 12, 13)
-	var k := 1.0 if face == "L" else 0.8
-	for off in [-4, 12]:
-		facade(face, a + off / 16.0, a + (off + 4) / 16.0, plane, z, z + 13, func(_u: float, v: float) -> Color:
-			return Painter.shade(c, k * (0.8 if int(v) % 2 == 0 else 1.05)))
+	var k := 1.0 if face == "L" else 0.76
+	for off in [-4.5, 12.5]:
+		facade(face, a + off / 16.0, a + (off + 4) / 16.0, plane, z, z + 13, func(u: float, v: float) -> Color:
+			if u < 0.5 or u > 3.5 or v < 0.6 or v > 12.4: return Painter.shade(c, k * 0.95)
+			var s := fposmod(v, 1.1) / 1.1
+			return Painter.shade(c, k * (0.55 if s < 0.25 else 0.82 + 0.3 * s)))
 
 func door(face: String, a: float, plane: float, c: Color, w := 14, h := 27, glass := false) -> void:
-	var k := 1.0 if face == "L" else 0.8
+	var k := 1.0 if face == "L" else 0.76
+	var fr := WHITE if c.v < 0.75 or c.s > 0.3 else Color("7d6a58")
+	facade(face, a - 1 / 16.0, a + (w + 1) / 16.0, plane, 0, h + 1, func(u: float, v: float) -> Color:
+		return Painter.shade(fr if not glass else c, k * (0.9 + 0.06 * sin(v * 0.7)) * (0.8 if u > 0.6 and u < w + 1.4 and v < h + 0.4 else 1.0)))
+	var grain := Painter.material(c)
 	facade(face, a, a + w / 16.0, plane, 0, h, func(u: float, v: float) -> Color:
-		var iu := int(u)
-		var iv := int(v)
-		if iu < 1 or iu >= w - 1 or iv >= h - 1: return Painter.shade(c, k * 1.25)
+		var top_sh := 0.6 + 0.4 * clampf((h - v) / 2.5, 0, 1)
 		if glass:
-			if iu == w / 2: return Painter.shade(c, k)
-			return Painter.shade(Color("8fd0d8") if (iu + iv) % 11 > 2 else Color("c8f0ee"), k)
-		if iu == w - 4 and iv in [12, 13]: return Color("f4c95a")
-		if (iv in [3, 12, 14, 23] and iu > 2 and iu < w - 3) or ((iu == 3 or iu == w - 4) and iv > 3 and iv < 23 and iv != 13): return Painter.shade(c, k * 0.78)
-		return Painter.shade(c, k))
+			var hw := fposmod(u, w / 2.0)
+			if hw < 0.9 or hw > w / 2.0 - 0.9 or v < 2.2 or v > h - 1.2: return Painter.shade(c, k * (1.05 if hw < 0.4 else 0.9))
+			if absf(u - w / 2.0) < 2.2 and absf(u - w / 2.0) > 1.6 and v > 9 and v < 17: return Painter.shade(Color("d8dde0"), k)
+			return glass_px(u, v, w, h, k * 1.12, a)
+		var pw := (w - 2.0) / 2.0
+		var pu := fposmod(u - 1.0, pw)
+		var row := 0 if v < 12 else 1
+		var pv := v - 2.0 if row == 0 else v - 13.5
+		var ph := 9.5 if row == 0 else h - 15.5
+		var q := k * top_sh
+		if u > 1.0 and u < w - 1.0 and pu > 0.9 and pu < pw - 0.9 and pv > 0 and pv < ph:
+			var e := minf(minf(pu - 0.9, pw - 0.9 - pu), minf(pv, ph - pv))
+			if e < 0.7: q *= 0.7 if (ph - pv < 0.8 or pu - 0.9 < 0.8) else 1.18
+			else: q *= 1.03
+		var d := Vector2(u - (w - 2.2), v - 12.4).length()
+		if d < 0.85: return Painter.shade(Color("e3bd62"), k * (1.25 - d * 0.6))
+		return Painter.shade(grain.call(v, u), q))
 	if glass: lit.append([face, a + 1 / 16.0, a + (w - 1) / 16.0, plane, 1, h - 1, GLOW])
 	else: lit.append([face, a + 2 / 16.0, a + (w - 2) / 16.0, plane, h, h + 2, GLOW])
 
 func sign_board(face: String, a: float, plane: float, z: float, t: String, bg: Color, fg: Color, pad := 3) -> void:
-	var w := Painter.text_width(t) + pad * 2
+	t = {"BARBERIA Y SALON": "BARBERÍA Y SALÓN", "CAFETERIA": "CAFETERÍA"}.get(t, t)
+	var w := Painter.text_width(t.replace("Í", "I").replace("Ó", "O")) + pad * 2.0
+	var k := 1.0 if face == "L" else 0.8
+	facade(face, a, a + w / 16.0, plane, z - 1.2, z, Color(0.05, 0.04, 0.08, 0.3))
 	facade(face, a, a + w / 16.0, plane, z, z + 11, func(u: float, v: float) -> Color:
-		var iu := int(u)
-		var iv := int(v)
-		if iu == 0 or iv == 0 or iu == w - 1 or iv == 10: return Painter.shade(bg, 0.7)
-		return fg if Painter.text_bit(t, iu - pad, iv - 3) else bg)
-	lit.append([face, a, a + w / 16.0, plane, z, z + 11, Color(1, 0.95, 0.8, 0.55)])
+		var e := minf(minf(u, w - u), minf(v, 11 - v))
+		if e < 0.55: return Painter.shade(bg.lerp(fg, 0.25), k * (1.12 if v > 10 or u < 1 else 0.72))
+		var q := Painter.shade(bg, k * (0.94 + 0.012 * v + Painter.nz(u * 0.1, v * 0.1) * 0.05))
+		var m := pad * 0.8
+		var sh := Painter.glyphs(t, u - m - 0.35, v - 2.5 + 0.35, w - m * 2, 6.2)
+		q = q.lerp(Painter.shade(bg, 0.45), sh * 0.55)
+		return q.lerp(Painter.shade(fg, k), Painter.glyphs(t, u - m, v - 2.5, w - m * 2, 6.2)))
+	lit.append([face, a, a + w / 16.0, plane, z, z + 11, Color(1, 0.95, 0.8, 0.4)])
+
+func label(t: String, w: float, h: float, fg: Color, bg: Color) -> Callable:
+	return func(u: float, v: float) -> Color: return bg.lerp(fg, Painter.glyphs(t, u - w * 0.1, v - h * 0.18, w * 0.8, h * 0.64))
 
 func zinc(c: Color) -> Callable:
 	return func(u: float, w: float) -> Color:
-		var k := 1.08 if int(u) % 4 < 2 else 0.9
-		if int(w) % 20 == 0: k *= 0.82
-		if n2(int(u) / 5, int(w) / 6, 11) > 0.93: return Painter.shade(Color("b5713f"), k)
-		return Painter.shade(c, k)
+		var k := 1.0 + 0.2 * sin(u * PI / 1.25) + Painter.nz(u * 0.05, w * 0.05) * 0.1
+		var sheet := Painter.hash2(int(u / 15.0), int(w / 22.0))
+		k *= 0.94 + sheet * 0.1
+		var seam := fposmod(w, 22.0)
+		if seam < 0.6: k *= 0.6
+		if fposmod(u, 15.0) < 0.4: k *= 0.75
+		var r := smoothstep(0.12, 0.5, Painter.nz(u * 0.045 + 9.0, w * 0.03 + c.r * 9.0) + 0.25 * Painter.nz(u * 0.5, w * 0.12) + (0.14 if seam < 5.0 else 0.0))
+		return Painter.shade(c.lerp(Color("8a4f2c"), r * 0.8), k)
 
 func teja(c: Color) -> Callable:
 	return func(u: float, w: float) -> Color:
-		var row := int(w) / 4
-		var k := 0.78 if int(w) % 4 == 0 else (1.1 if (int(u) + row * 3) % 6 < 3 else 0.96)
-		return Painter.shade(c, k)
+		var row := floorf(w / 4.0)
+		var v := fposmod(w, 4.0) / 4.0
+		var a := fposmod(u + row * 1.5, 3.0) / 3.0
+		var k := 0.68 + 0.5 * sin(a * PI) - (0.0 if v < 0.82 else 0.22) + (0.1 if v > 0.62 and v < 0.82 else 0.0)
+		k *= 0.9 + 0.2 * Painter.hash2(int((u + row * 1.5) / 3.0), int(row))
+		var moss := smoothstep(0.25, 0.6, Painter.nz(u * 0.05, w * 0.05 + 4.0))
+		return Painter.shade(c.lerp(Color("5d5a3c"), moss * 0.45), k)
 
 func gable(x: float, y: float, w: float, d: float, h: float, rise: float, c: Color, wall: Color, kind := "zinc", o := 0.35) -> void:
 	var ym := y + d / 2.0
 	var f := zinc(c) if kind == "zinc" else teja(c)
 	var drop := rise * o / (d / 2.0)
-	P.slope(x - o * 0.5, x + w + o * 0.5, y - o, h - drop, ym, h + rise, f)
-	# hastial derecho
-	for i in int(d * 16):
-		var yy := y + d - (i + 0.5) / 16.0
-		var top_z := h + rise * (1.0 - absf(yy - ym) / (d / 2.0))
-		P.right(yy - 0.5 / 16.0, yy + 0.5 / 16.0, x + w, h, top_z, Painter.shade(wall, 0.72))
+	var back := func(u: float, v: float) -> Color: return Painter.shade(f.call(u, 200.0 - v), 0.8)
+	P.slope(x - o * 0.5, x + w + o * 0.5, y - o, h - drop, ym, h + rise, back)
+	# hastial derecho y borde del techo, recortados por su altura
+	var gw := wall_fn("tabla", wall, 200.0, 0.72)
+	P.right(y, y + d, x + w, h, h + rise, func(u: float, z: float) -> Color:
+		return gw.call(u, z + 40.0) if z < rise * (1.0 - absf(u / 16.0 - d / 2.0) / (d / 2.0)) else Color(0, 0, 0, 0))
 	P.slope(x - o * 0.5, x + w + o * 0.5, ym, h + rise, y + d + o, h - drop, f)
-	P.left(x - o * 0.5, x + w + o * 0.5, y + d + o, h - drop - 2, h - drop, Painter.shade(c, 0.62))
-	# borde del techo a la derecha
-	for i in int((d + o * 2) * 16):
-		var yy := y + d + o - (i + 0.5) / 16.0
-		var tz := h + rise * (1.0 - absf(yy - ym) / (d / 2.0))
-		P.right(yy - 0.5 / 16.0, yy + 0.5 / 16.0, x + w + o * 0.5, tz - 2, tz, Painter.shade(c, 0.68))
-	P.slope(x - o * 0.5, x + w + o * 0.5, ym - 0.08, h + rise + 1, ym + 0.08, h + rise + 1, Painter.shade(c, 1.3))
+	P.left(x - o * 0.5, x + w + o * 0.5, y + d + o, h - drop - 2, h - drop, func(u: float, v: float) -> Color:
+		return Painter.shade(c, 0.5 + 0.12 * v + (0.1 * sin(u * PI / 1.25) if kind == "zinc" else 0.0)))
+	P.right(y - o, y + d + o, x + w + o * 0.5, h - drop - 2, h + rise, func(u: float, v: float) -> Color:
+		var z := v + h - drop - 2
+		var tz := h + rise * (1.0 - absf(u / 16.0 - o - d / 2.0) / (d / 2.0))
+		return Painter.shade(c, 0.58 if tz - z > 0.6 else 0.95) if z <= tz and z > tz - 2.0 else Color(0, 0, 0, 0))
+	P.slope(x - o * 0.5, x + w + o * 0.5, ym - 0.08, h + rise + 1, ym + 0.08, h + rise + 1, Painter.shade(c, 1.15))
 
 func flat_roof(x: float, y: float, w: float, d: float, h: float, c: Color, rebars := false) -> void:
 	var t := 0.2
-	P.top(x, x + w, y, y + d, h, func(u: float, v: float) -> Color: return Painter.shade(Color("b9ad99"), 0.95 if n2(int(u) / 3, int(v) / 3, 2) < 0.15 else 1.0))
+	P.top(x, x + w, y, y + d, h, func(u: float, v: float) -> Color:
+		var stain := smoothstep(0.05, 0.55, Painter.nz(u * 0.03 + x, v * 0.03 + h))
+		var k := 1.0 + Painter.nz(u * 0.4, v * 0.4) * 0.07 + (Painter.hash2(int(u * 4), int(v * 4)) - 0.5) * 0.06
+		var q := Color("a8a094").lerp(Color("6f695f"), stain * 0.6)
+		if absf(Painter.nz(u * 0.022 + 7.0, v * 0.022)) < 0.006: k *= 0.68 # grietas
+		return Painter.shade(q, k))
 	P.box(x, y, h, w, t, 5, c)
 	P.box(x, y, h, t, d, 5, c)
-	P.box(x, y + d - t, h, w, t, 5, c)
 	P.box(x + w - t, y, h, t, d, 5, c)
+	P.box(x, y + d - t, h, w, t, 5, c)
 	if rebars: # varillas: la casa siempre espera otro piso
 		for q in [[x + 0.15, y + 0.15], [x + w - 0.15, y + 0.15], [x + w - 0.15, y + d - 0.15], [x + 0.15, y + d - 0.15]]:
 			P.box(q[0] - 0.14, q[1] - 0.14, h + 5, 0.28, 0.28, 5, Color("a59b8c"))
-			for r in 3: P.rect(int(P.sx(q[0], q[1])) - 2 + r * 2, int(P.sy(q[0], q[1], h + 18)), 1, 9, Color("8a4a35"))
+			for r in 4: P.box(q[0] - 0.08 + 0.12 * (r % 2), q[1] - 0.08 + 0.12 * (r / 2), h + 10, 0.03, 0.03, 8 + r % 3, Color("7a4030"))
 
-func tank(x: float, y: float, z: float, c := Color("3a3f4a")) -> void:
+func tank(x: float, y: float, z: float, c := Color("33373f")) -> void:
 	P.cyl(x, y, z, 0.42, 13, c)
-	P.cyl(x, y, z + 13, 0.2, 3, Painter.shade(c, 0.8))
-	P.rect(int(P.sx(x, y)) - 6, int(P.sy(x, y, z + 8)), 12, 1, Painter.shade(c, 1.4))
+	for q in [3.0, 6.5, 10.0]: P.cyl(x, y, z + q, 0.435, 0.7, Painter.shade(c, 1.25))
+	P.cyl(x, y, z + 13, 0.2, 2.4, Painter.shade(c, 0.9))
 
 func ac(face: String, a: float, plane: float, z: float) -> void:
-	if face == "R": P.box(plane, a, z, 0.3, 0.7, 7, Color("dcd9cf"))
-	else: P.box(a, plane, z, 0.7, 0.3, 7, Color("dcd9cf"))
+	var grid := func(u: float, v: float) -> Color:
+		var r := Vector2(u - 5.0, v - 3.5).length()
+		return Color("6b6f72") if r < 2.7 and fposmod(r, 0.8) < 0.45 else Color("d2d0c8")
+	if face == "R":
+		P.box(plane, a, z, 0.3, 0.7, 7, Color("d2d0c8")); P.right(a, a + 0.7, plane + 0.3, z + 0.3, z + 6.7, func(u: float, v: float) -> Color: return Painter.shade(grid.call(u, v), 0.76))
+	else:
+		P.box(a, plane, z, 0.7, 0.3, 7, Color("d2d0c8")); P.left(a, a + 0.7, plane + 0.3, z + 0.3, z + 6.7, grid)
 
 func awning(x0: float, x1: float, y: float, z: float, a: Color, b: Color, dp := 0.75) -> void:
-	P.slope(x0, x1, y, z, y + dp, z - 3, func(u: float, _v: float) -> Color: return a if int(u) / 6 % 2 == 0 else b)
+	P.left(x0, x1, y, z - 11, z - 2, func(_u: float, v: float) -> Color: return Color(0.06, 0.05, 0.1, 0.34 * v / 9.0))
+	P.slope(x0, x1, y, z, y + dp, z - 3, func(u: float, v: float) -> Color:
+		return Painter.shade(a if int(u / 6.0) % 2 == 0 else b, 1.05 - 0.16 * v / (dp * 16.0) + 0.05 * sin(u * 1.05)))
 	P.left(x0, x1, y + dp, z - 6, z - 3, func(u: float, v: float) -> Color:
-		if int(v) == 0 and int(u) % 6 in [0, 5]: return Color(0, 0, 0, 0)
-		return Painter.shade(a if int(u) / 6 % 2 == 0 else b, 0.85))
+		var e := absf(fposmod(u, 6.0) - 3.0) / 3.0
+		if v < e * e * 1.6: return Color(0, 0, 0, 0)
+		return Painter.shade(a if int(u / 6.0) % 2 == 0 else b, 0.84))
 
 func step(x: float, y: float, w := 1.1) -> void:
 	P.box(x - 0.05, y, 0, w, 0.3, 2, Color("cfc4b2"))
@@ -246,18 +268,20 @@ func step(x: float, y: float, w := 1.1) -> void:
 
 func building(id: String, w: int, d: int, h: int, draw: Callable) -> void:
 	var m := 24
+	Painter.gb = true
 	P = Painter.new((w + d) * 16 + m * 2, (w + d) * 8 + h + m * 2, d * 16 + m, h + m)
+	P.dep = w + d
 	lit = []
 	draw.call(float(w), float(d))
-	P.outline()
-	save(P.img, "buildings/%s.png" % id)
-	var origin := Vector2i(P.ox, P.oy)
+	dump("b_" + id, P, {"w": w, "d": d})
 	var base := P
-	P = Painter.new(base.img.get_width(), base.img.get_height(), base.ox, base.oy)
-	for l in lit: facade(l[0], l[1], l[2], l[3], l[4], l[5], l[6])
-	# lo que tapa a la ventana en el arte final también tapa su luz
+	Painter.gb = false
+	Painter.S = 2
+	P = Painter.new(base.iw / RES, base.ih / RES, base.ox, base.oy)
+	for l in lit: facade(l[0], l[1], l[2], l[3], l[4], l[5], func(_u: float, _v: float) -> Color: return l[6])
+	Painter.S = RES
 	save(P.img, "buildings/%s_luz.png" % id)
-	meta[id] = {"ox": origin.x, "oy": origin.y}
+	meta[id] = {"lx": base.ox, "ly": base.oy}
 
 var meta := {}
 
@@ -433,7 +457,7 @@ func buildings() -> void:
 		win("L", 3.6, d, 10, 14, 26, Color("2d5a4a"))
 		for x in [0.05, 1.55, 3.2, 4.65]: P.box(x, d, 0, 0.3, 0.3, 40, WHITE)
 		P.box(-0.05, d, 40, w + 0.1, 0.4, 12, Color("2d5a4a"))
-		sign_board("L", 0.55, d + 0.4, 40, "BANCO CARIBE N", Color("2d5a4a"), Color("f4d98a"), 4)
+		sign_board("L", 0.85, d + 0.4, 40, "BANCO CARIBE", Color("2d5a4a"), Color("f4d98a"), 4)
 		for y in [0.7, 2.9]: win("R", y, w, 12, 15, 24, Color("2d5a4a"))
 		flat_roof(0, 0, w, d, 52, Color("cfc8ba")))
 	building("oficina", 5, 5, 196, func(w: float, d: float) -> void:
@@ -517,7 +541,7 @@ func buildings() -> void:
 		win("R", 3.0, w, 11, 16, 16, Color("8a4a2f"))
 		for x in [0.05, 1.7, 3.3, 5.1, 6.7]: P.box(x, d + 0.55, 0, 0.22, 0.22, 32, WHITE)
 		gable(0, 0, w, d + 0.55, 38, 24, Color("c4603f"), c, "teja", 0.3))
-	var f := FileAccess.open("res://assets/buildings/meta.json", FileAccess.WRITE)
+	var f := FileAccess.open(ProjectSettings.globalize_path(TMP) + "luces.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(meta))
 	print("edificios")
 
@@ -535,7 +559,6 @@ func interiors() -> void:
 		"universidad": ["f3e7cf", "3f5f58", ["win", "win", "reloj", "win"]], "banco": ["e6e1d6", "2d5a4a", ["cuadro", "reloj"]],
 		"oficina": ["dfe5e8", "44576b", ["ventanal", "ventanal"]], "super": ["fbf6ea", "d8452f", ["cartel", "cartel", "cartel"]],
 		"tienda": ["d5efea", "278f88", ["poster", "cartel", "poster"]], "gimnasio": ["5b617d", "ff8a3c", ["poster", "win"]]}
-	var im := {}
 	for id: String in maps:
 		var m: Dictionary = maps[id]
 		if m.type != "interior": continue
@@ -543,17 +566,21 @@ func interiors() -> void:
 		var w: float = m.w
 		var h: float = m.h
 		var H := 46
+		Painter.gb = true
 		P = Painter.new(int((w + h) * 16) + 16, int((w + h) * 8) + H + 20, int(h * 16) + 8, H + 8)
 		var c := Color(L[0])
 		var t := Color(L[1])
 		var f := func(k: float) -> Callable:
 			return func(u: float, z: float) -> Color:
-				var iz := int(z)
-				if iz < 3: return Painter.shade(t, 0.75 * k)
-				if iz < 14: return Painter.shade(t, k * (0.93 if int(u) % 8 == 0 else 1.0))
-				if iz == 14: return Painter.shade(t, 1.2 * k)
-				if iz > H - 3: return Painter.shade(c, 0.82 * k)
-				return Painter.shade(c, k * (0.97 if int(u) / 6 % 2 == 0 else 1.0))
+				var n := 1.0 + Painter.nz(u * 0.05 + k * 9.0, z * 0.05) * 0.07 + Painter.nz(u * 0.8, z * 0.8) * 0.035
+				var lt := 0.82 + 0.2 * smoothstep(0.0, H, z)
+				if z < 3: return Painter.shade(t, k * (0.66 if z < 2.5 else 0.95) * n)
+				if z < 14:
+					var g := fposmod(u, 8.0)
+					return Painter.shade(t, k * lt * n * (0.66 if g < 0.35 else (1.1 if g < 0.8 else 1.0)))
+				if z < 15.2: return Painter.shade(t, k * (1.18 if z > 14.6 else 0.9))
+				if z > H - 2.5: return Painter.shade(WHITE, k * (0.95 if z > H - 2.1 else 0.7))
+				return Painter.shade(c, k * lt * n)
 		P.right(0, h, 0, 0, H, f.call(0.86))
 		P.left(0, w, 0, 0, H, f.call(1.0))
 		P.top(-0.25, 0, -0.25, h, H, Painter.shade(c, 0.6))
@@ -566,10 +593,8 @@ func interiors() -> void:
 			var wide: float = {"cartel": 1.6, "menu": 1.8, "cuadro": 1.4, "poster": 0.9, "ventanal": 2.6}.get(deco[i], 0.8)
 			var a := (span / (per_side + 1.0)) * (i / 2 + 1) - (0.5 if deco[i] == "ventanal" else wide / 2.0)
 			decor("R" if on_left else "L", deco[i], a)
-		save(P.img, "interiors/%s.png" % id)
-		im[id] = {"ox": P.ox, "oy": P.oy}
-	var fo := FileAccess.open("res://assets/interiors/meta.json", FileAccess.WRITE)
-	fo.store_string(JSON.stringify(im))
+		dump("i_" + id, P)
+	Painter.gb = false
 	print("interiores")
 
 func decor(face: String, kind: String, a: float) -> void:
@@ -598,7 +623,7 @@ func decor(face: String, kind: String, a: float) -> void:
 			facade(face, a, a + 1.6, 0, 26, 38, cols[int(a * 7) % 3])
 			facade(face, a + 0.1, a + 1.5, 0, 27, 37, Painter.shade(cols[int(a * 7) % 3], 1.25))
 			var t: String = ["OFERTA", "FRIO", "RICO"][int(a * 5) % 3]
-			facade(face, a + 0.2, a + 1.45, 0, 30, 35, func(u: float, z: float) -> Color: return WHITE if Painter.text_bit(t, int(u), int(z)) else Color(0, 0, 0, 0))
+			facade(face, a + 0.2, a + 1.45, 0, 30, 35, label(t, 20, 5, WHITE, Color(1, 1, 1, 0)))
 		"menu":
 			facade(face, a - 0.5, a + 1.3, 0, 21, 39, DARKWOOD)
 			facade(face, a - 0.4, a + 1.2, 0, 23, 37, func(u: float, z: float) -> Color: return WHITE if int(z) % 3 == 1 and int(u) % 23 > 2 and n2(u, z / 3) > 0.25 else Color("2f4a40"))
@@ -622,33 +647,16 @@ func props() -> void:
 	_props_home()
 	_props_work()
 	_vehicles()
-	var shelf := 1024
-	var atlas := Image.create_empty(shelf, 1024, false, Image.FORMAT_RGBA8)
-	var x := 0
-	var y := 0
-	var row := 0
-	var out := {}
+	Painter.gb = true
 	for id: String in plist:
 		var q: Array = plist[id]
 		P = Painter.new(400, 340, 200, 160)
+		P.dep = maxf(1.0, (q[0] + q[1]) / 2.0)
 		P.rng.seed = hash(id)
 		(q[4] as Callable).call()
-		P.outline(Color(Painter.OUT, 0.35) if q[3] else Painter.OUT)
-		var r := P.img.get_used_rect()
-		if x + r.size.x + 1 > shelf:
-			x = 0
-			y += row + 1
-			row = 0
-		if y + r.size.y > atlas.get_height(): atlas.crop(shelf, atlas.get_height() * 2)
-		atlas.blit_rect(P.img, r, Vector2i(x, y))
-		out[id] = {"r": [x, y, r.size.x, r.size.y], "ox": P.ox - r.position.x, "oy": P.oy - r.position.y, "w": q[0], "d": q[1], "solid": q[2], "flat": q[3]}
-		x += r.size.x + 1
-		row = maxi(row, r.size.y)
-	atlas.crop(shelf, y + row)
-	save(atlas, "props/objetos.png")
-	var f := FileAccess.open("res://assets/props/meta.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify(out))
-	print("objetos ", plist.size(), " atlas ", atlas.get_size())
+		dump("p_" + id, P, {"w": q[0], "d": q[1], "solid": q[2], "flat": q[3]})
+	Painter.gb = false
+	print("objetos ", plist.size())
 
 func tree(cx: float, cy: float, trunk: int, blobs: Array, c: Color, tc := DARKWOOD) -> void:
 	P.shadow(cx, cy, 0.9)
@@ -768,7 +776,7 @@ func _props_street() -> void:
 		P.box(0.4, 0.35, 0, 2.0, 0.4, 7, WOOD)
 		P.box(-0.1, -0.1, 34, 3.2, 1.1, 3, Color("3f6fb5"))
 		P.left(0.8, 2.3, 1.0, 34, 41, Color("f7d154"))
-		P.left(0.85, 2.25, 1.0, 35, 40, func(u: float, z: float) -> Color: return Color("2b3a4a") if Painter.text_bit("PARADA", int(u), int(z)) else Color("f7d154")))
+		P.left(0.85, 2.25, 1.0, 35, 40, label("PARADA", 22.4, 5, Color("2b3a4a"), Color("f7d154"))))
 	prop("metro", 3, 2, true, func() -> void:
 		P.box(0, 0, 0, 3, 2, 3, Color("cfc4b2"))
 		P.box(0, 0, 3, 0.2, 2, 24, Color("dfe5e8")); P.box(0, 0, 3, 3, 0.2, 24, Color("dfe5e8"))
@@ -776,7 +784,7 @@ func _props_street() -> void:
 		P.box(-0.1, -0.1, 27, 3.2, 1.3, 4, Color("2f8f6f"))
 		P.box(2.7, 1.7, 0, 0.12, 0.12, 40, METAL)
 		P.box(2.45, 1.7, 34, 0.7, 0.12, 12, Color("2f8f6f"))
-		P.left(2.6, 3.0, 1.83, 37, 42, func(u: float, z: float) -> Color: return WHITE if Painter.text_bit("M", int(u), int(z)) else Color("2f8f6f")))
+		P.left(2.6, 3.0, 1.83, 37, 42, label("M", 6.4, 5, WHITE, Color("2f8f6f"))))
 	prop("fuente", 3, 3, true, func() -> void:
 		P.cyl(1.5, 1.5, 0, 1.45, 7, Color("d9cdb8"), Color("e8dfcc"))
 		P.ellipse(P.sx(1.5, 1.5), P.sy(1.5, 1.5, 7), 20, 10, Color("5fb8cc"))
@@ -975,6 +983,7 @@ func _props_work() -> void:
 # --- vehículos ---------------------------------------------------------------
 
 func wheel(x: float, y: float, z: float, r: float) -> void:
+	P.dep = x + y
 	P.ellipse(P.sx(x, y), P.sy(x, y, z), r, r * 1.15, Color("2b2830"))
 	P.ellipse(P.sx(x, y), P.sy(x, y, z), r * 0.45, r * 0.5, Color("c4c8cc"))
 
@@ -995,10 +1004,10 @@ func _bike(x: float, y: float, _front: bool) -> void:
 	for q in [0.3, 1.4]:
 		var cx := P.sx(x + q, y)
 		var cy := P.sy(x + q, y, 6)
-		P.ellipse(cx, cy, 5.5, 6.5, Color("2b2830")); 
-		for j in range(-6, 7):
-			for i in range(-6, 7):
-				if (i / 4.2) ** 2 + (j / 5.2) ** 2 <= 1.0: P.img.set_pixel(int(cx) + i, int(cy) + j, Color(0, 0, 0, 0))
+		P.dep = x + q + y
+		P.ellipse(cx, cy, 5.5, 6.5, Color("2b2830"))
+		P.hole(cx, cy, 4.4, 5.4)
+		for a in 8: P.line(cx, cy, cx + cos(a * PI / 4) * 4.6, cy + sin(a * PI / 4) * 5.6, Color("a9b0b4"), 0.5)
 		P.px(int(cx), int(cy), METAL)
 	var a := Vector2(P.sx(x + 0.3, y), P.sy(x + 0.3, y, 6))
 	var b := Vector2(P.sx(x + 1.4, y), P.sy(x + 1.4, y, 6))
@@ -1069,9 +1078,8 @@ func icons() -> void:
 	i.call("habichuelas", func() -> void: P.rect(6, 5, 12, 17, Color("d8b98a")); P.rect(6, 5, 12, 3, Color("8a5a35")); P.ellipse(10, 13, 2.5, 1.8, Color("9c2f2f")); P.ellipse(14, 16, 2.5, 1.8, Color("9c2f2f")); P.ellipse(13, 11, 2, 1.5, Color("b8433a")))
 	i.call("pollo", func() -> void: P.blob(10, 13, 8, 7, Color("f0c89a"), 0.1); P.line(16, 8, 20, 4, WHITE, 3); P.ellipse(21, 4, 2, 2, WHITE))
 	i.call("empanada", func() -> void:
-		P.blob(12, 15, 10, 8, Color("e0a04a"), 0.15); P.rect(1, 16, 23, 9, Color(0, 0, 0, 0))
-		for y in range(16, 24):
-			for x in 24: P.img.set_pixel(x, y, Color(0, 0, 0, 0))
+		P.blob(12, 15, 10, 8, Color("e0a04a"), 0.1)
+		P.img.fill_rect(Rect2i(0, 16 * RES, 24 * RES, 8 * RES), Color(0, 0, 0, 0))
 		for x in range(2, 22, 3): P.rect(x, 15, 2, 2, Color("b87432")))
 	i.call("yaniqueque", func() -> void: P.blob(12, 13, 10, 8, Color("eebf6a"), 0.5); P.ellipse(9, 11, 2, 1.5, Color("c98a3a")); P.ellipse(15, 14, 2.4, 1.6, Color("c98a3a")))
 	i.call("helado", func() -> void: P.blob(12, 9, 6, 6, Color("fff6ea"), 0.1); P.ellipse(9, 7, 1.5, 1.5, Color("f7a8b8")); P.line(7, 13, 12, 22, Color("d9984f"), 2); P.line(17, 13, 12, 22, Color("d9984f"), 2); P.rect(9, 14, 7, 4, Color("d9984f")); P.rect(11, 18, 3, 3, Color("d9984f")))
@@ -1119,9 +1127,7 @@ func icons() -> void:
 	i.call("ui_ajustes", func() -> void:
 		for a in 8: P.ellipse(12 + cos(a * TAU / 8) * 8, 12 + sin(a * TAU / 8) * 8, 2.4, 2.4, METAL)
 		P.ellipse(12, 12, 7.5, 7.5, METAL)
-		for y in range(9, 16):
-			for x in range(9, 16):
-				if Vector2(x - 11.5, y - 11.5).length() < 3: P.img.set_pixel(x, y, Color(0, 0, 0, 0)))
+		P.hole(12, 12, 3, 3))
 	i.call("ui_transporte", func() -> void: P.rect(2, 6, 20, 12, Color("f2c14e")); P.rect(4, 8, 4, 4, Color("6fb0c0")); P.rect(10, 8, 4, 4, Color("6fb0c0")); P.rect(16, 8, 4, 4, Color("6fb0c0")); P.rect(2, 14, 20, 2, Color("3f8f86")); P.ellipse(7, 19, 2.5, 2.5, Color("2b2830")); P.ellipse(17, 19, 2.5, 2.5, Color("2b2830")))
 	i.call("ui_estrella", func() -> void: P.line(12, 2, 12, 20, Color("ffd24a"), 2); P.line(3, 9, 21, 9, Color("ffd24a"), 2); P.ellipse(12, 11, 6, 6, Color("ffd24a")); P.line(6, 20, 10, 14, Color("ffd24a"), 2); P.line(18, 20, 14, 14, Color("ffd24a"), 2))
 	i.call("ui_bici", func() -> void: P.ellipse(6, 16, 4, 4, Color("e8ece6")); P.ellipse(18, 16, 4, 4, Color("e8ece6")); P.line(6, 16, 10, 9, Color("e4572e"), 2); P.line(10, 9, 16, 9, Color("e4572e"), 2); P.line(16, 6, 18, 16, Color("e4572e"), 2); P.line(10, 9, 12, 16, Color("e4572e"), 2))
@@ -1129,7 +1135,8 @@ func icons() -> void:
 	i.call("ui_guardar", func() -> void: P.rect(3, 3, 18, 18, Color("3f6fb5")); P.rect(7, 3, 10, 7, WHITE); P.rect(13, 4, 2, 5, Color("3f6fb5")); P.rect(6, 13, 12, 8, WHITE); P.rect(8, 15, 8, 1, METAL); P.rect(8, 18, 8, 1, METAL))
 	var n := list.size()
 	var cols := 16
-	var atlas := Image.create_empty(cols * 26, ceili(n / float(cols)) * 26, false, Image.FORMAT_RGBA8)
+	var cell := 26 * RES
+	var atlas := Image.create_empty(cols * cell, ceili(n / float(cols)) * cell, false, Image.FORMAT_RGBA8)
 	var out := {}
 	var k := 0
 	for id: String in list:
@@ -1137,12 +1144,9 @@ func icons() -> void:
 		var inner := Painter.new(24, 24)
 		P = inner
 		(list[id] as Callable).call()
-		var full := Painter.new(26, 26)
-		full.img.blit_rect(inner.img, Rect2i(0, 0, 24, 24), Vector2i(1, 1))
-		full.outline()
-		var at := Vector2i(k % cols * 26, k / cols * 26)
-		atlas.blit_rect(full.img, Rect2i(0, 0, 26, 26), at)
-		out[id] = [at.x, at.y]
+		var at := Vector2i(k % cols * cell, k / cols * cell)
+		atlas.blit_rect(inner.img, Rect2i(0, 0, 24 * RES, 24 * RES), at + Vector2i(RES, RES))
+		out[id] = [at.x, at.y, cell]
 		k += 1
 	save(atlas, "ui/iconos.png")
 	var f := FileAccess.open("res://assets/ui/iconos.json", FileAccess.WRITE)
@@ -1181,13 +1185,13 @@ func app_icon() -> void:
 	P.outline()
 	var front := P.img.duplicate() as Image
 	var full := back.duplicate() as Image
-	full.blend_rect(front, Rect2i(0, 0, 108, 108), Vector2i.ZERO)
-	var icon := full.get_region(Rect2i(18, 18, 72, 72))
+	full.blend_rect(front, Rect2i(0, 0, 108 * RES, 108 * RES), Vector2i.ZERO)
+	var icon := full.get_region(Rect2i(18 * RES, 18 * RES, 72 * RES, 72 * RES))
 	var a := icon.duplicate() as Image
-	a.resize(192, 192, Image.INTERPOLATE_NEAREST)
+	a.resize(192, 192, Image.INTERPOLATE_LANCZOS)
 	save(a, "ui/icon.png")
 	for q in [[back, "icon_fondo"], [front, "icon_frente"]]:
-		q[0].resize(432, 432, Image.INTERPOLATE_NEAREST)
+		q[0].resize(432, 432, Image.INTERPOLATE_LANCZOS)
 		save(q[0], "ui/%s.png" % q[1])
 	var mono := front.duplicate() as Image
 	for y in 432:

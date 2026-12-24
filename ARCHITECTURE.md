@@ -21,4 +21,6 @@ La simulación no conoce la pantalla. La interfaz lee `Sim`, le pide acciones y 
 
 **Dibujo.** Rombos de 32×16. Edificios y objetos se cortan en columnas de 16 px ordenadas por su borde frontal, de modo que la profundidad es correcta sin casos especiales. El edificio que tapa al jugador se vuelve translúcido.
 
-**Regenerar recursos.** `godot --headless --path game -s res://tools/gen_art.gd` (y `gen_audio.gd`), y después `--import`.
+**Regenerar recursos.** `./generar_arte.sh` (necesita Node): `gen_art.gd` dibuja geometría con profundidad, los programas de `game/tools/arte/` añaden vehículos, plantas, suelos y personas, y `luz.js` ilumina todo. Sonidos: `gen_audio.gd`. Después, `--import`.
+
+**Guía de misiones.** En `data/quests.json` cada objetivo lleva `how` y `at` o `loc`. `quest/guide.gd` lo convierte en un paso con destino o aplicación; `Guide.hop` da el tramo dentro del mapa actual; `world/trail.gd` dibuja el camino y `Game.guide_me` camina solo.

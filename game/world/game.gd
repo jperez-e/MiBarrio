@@ -25,8 +25,14 @@ var _bottles: Array = []
 var _sky_t := 0.0
 var _hint: Label
 var _decor: Node
+var trail: Trail
+var guide := {} ## paso actual del objetivo (ver Guide)
+var hop := {} ## tramo dentro de este mapa
+var guided := false ## el personaje camina solo hacia el objetivo
+var _guide_t := 0.0
 
 func _ready() -> void:
+	Guide.game = self
 	if not Sim.active: # permite ejecutar la escena directamente durante el desarrollo
 		Sim.new_game({})
 	sky = DaySky.new()
@@ -66,6 +72,8 @@ func _ready() -> void:
 	hud.character_pressed.connect(func() -> void: open(CharacterPanel.new()))
 	hud.pause_pressed.connect(open_pause)
 	hud.vehicle_pressed.connect(open_vehicles)
+	hud.guide_pressed.connect(guide_me)
+	Bus.quests_changed.connect(func() -> void: _guide_t = 0.0)
 	actions = Interactions.new()
 	actions.game = self
 	add_child(actions)
@@ -90,8 +98,9 @@ func _ready() -> void:
 
 func _intro() -> void:
 	Sim.count("intro")
+	Sim.quests.news = {"done": [], "fresh": []}
 	var how := "Desliza el pulgar en la mitad izquierda para caminar, o toca un lugar para ir hasta él. El botón rojo aparece cuando hay algo que hacer." if DisplayServer.is_touchscreen_available() else "Camina con WASD o las flechas, o haz clic en un lugar. Pulsa E para interactuar, T para el teléfono, I para tu mochila y Escape para pausar."
-	open(InfoPanel.new("Lunes, 7:30 de la mañana", "Tienes 18 años, %s en el bolsillo y toda una vida por delante. Mami ya está en la cocina y el barrio se está despertando.\n\nNo hay una forma correcta de vivirla: puedes trabajar, estudiar, emprender, cuidar a tu gente... o todo a la vez.\n\n%s" % [Sim.economy.fmt(Sim.economy.cash), how], [], "ui_casa", 860))
+	open(InfoPanel.new("Lunes, 7:30 de la mañana", "Tienes 18 años, %s en el bolsillo y toda una vida por delante. Mami ya está en la cocina y el barrio se está despertando.\n\nNo hay una forma correcta de vivirla: puedes trabajar, estudiar, emprender, cuidar a tu gente... o todo a la vez.\n\n%s\n\nArriba a la derecha verás tu misión, cómo cumplirla y un botón para que te lleve. El camino dorado marca la ruta." % [Sim.economy.fmt(Sim.economy.cash), how], [], "ui_casa", 860))
 
 # --- mapas ---------------------------------------------------------------------
 
@@ -106,6 +115,11 @@ func load_map(id: String, at := Vector2(-1, -1)) -> void:
 	add_child(map)
 	move_child(map, 0)
 	map.build(id)
+	trail = Trail.new()
+	map.add_child(trail)
+	map.move_child(trail, map.entities.get_index())
+	hop = {}
+	_guide_t = 0.0
 	if at.x < 0: at = map.spawn_point()
 	if not map.free_at(at):
 		var f := map.nearest_free(Vector2i(at.floor()))
@@ -178,18 +192,94 @@ func _spawn_bottles() -> void:
 		Sim.flags["botellas_dia"] = Sim.clock.day
 		Sim.flags["botellas_hoy"] = []
 	for i in map.def.get("bottles", []).size():
+		if not bottle_there(map.id, i): continue
 		var key := "%s%d" % [map.id, i]
-		if key in Sim.flags.botellas_hoy or Painter.hash2(i + 7, Sim.clock.day) < 0.35: continue
 		var p: Array = map.def.bottles[i]
 		var at := Vector2(p[0] + 0.5, p[1] + 0.5)
 		if not map.free_at(at): continue
 		var s := Sprite2D.new()
 		s.texture = ArtDB.icon("botella")
-		s.scale = Vector2(0.42, 0.42)
+		s.scale = Vector2(0.1, 0.1)
 		s.position = Iso.to_px(at)
-		s.offset = Vector2(0, -9)
+		s.offset = Vector2(0, -36)
 		map.entities.add_child(s)
 		_bottles.append({"node": s, "cell": at, "key": key})
+
+static func bottle_there(m: String, i: int) -> bool:
+	var taken: Array = Sim.flags.get("botellas_hoy", []) if int(Sim.flags.get("botellas_dia", 0)) == Sim.clock.day else []
+	return not "%s%d" % [m, i] in taken and Painter.hash2(i + 7, Sim.clock.day) >= 0.35
+
+static func bottles_left(m: String) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var l: Array = Content.maps[m].get("bottles", [])
+	for i in l.size():
+		if bottle_there(m, i): out.append(Vector2(l[i][0], l[i][1]))
+	return out
+
+# --- guía ------------------------------------------------------------------------
+
+func _update_guide() -> void:
+	guide = Guide.step(Sim.quests.tracked)
+	hop = Guide.hop(guide.at, map) if guide.has("at") else {}
+	if delivery:
+		var t: Variant = delivery.target_cell()
+		hop = {"kind": "final", "cell": t} if t != null else {}
+	var way := map.path(player.cell, hop.cell) if not hop.is_empty() else PackedVector2Array()
+	if way.size() > 1: way[0] = player.cell
+	trail.set_route(way if Settings.get_v("guide") else PackedVector2Array())
+	hud.set_guide(guide, way.size(), guided, hop.get("kind", ""))
+
+## Botón del panel de misión: camina solo, o abre la aplicación que hace falta.
+func guide_me() -> void:
+	if not free_to_play() or delivery: return
+	if guided:
+		_stop_guide()
+		return
+	if guide.has("ui"):
+		if guide.ui == "mochila": open(CharacterPanel.new("Mochila"))
+		else: _phone_app(guide.ui)
+		return
+	if not hop.is_empty():
+		guided = true
+		player.route.clear()
+		_guide_t = 0.0
+
+func _stop_guide() -> void:
+	guided = false
+	player.route.clear()
+	_guide_t = 0.0
+
+func _walk_guided() -> void:
+	if not guided or hop.is_empty(): return
+	if hop.kind == "final" and (guide.has("npc") and target.get("type", "") == "npc" and target.ref.npc_id == guide.npc):
+		_arrive()
+		return
+	if not player.route.is_empty(): return
+	var c: Vector2 = hop.cell
+	var near := Vector2(map.nearest_free(Vector2i(c.floor()))) + Vector2(0.5, 0.5)
+	if player.cell.distance_to(near) > 0.3 and player.go_to(c) and player.route[player.route.size() - 1].distance_to(player.cell) > 0.3: return
+	match hop.kind:
+		"door":
+			actions.enter(hop.ref)
+			if not busy: guided = false # cerrado: la ventana explica el horario
+		"travel":
+			guided = false
+			actions.run(hop.ref.act, hop.ref)
+		"final": _arrive()
+
+func _arrive() -> void:
+	_stop_guide()
+	hud.toast("Llegaste. Pulsa «%s»." % target.label if target.has("label") else "Llegaste.", "good")
+
+func _show_news() -> void:
+	var n: Dictionary = Sim.quests.news
+	Sim.quests.news = {"done": [], "fresh": []}
+	var c := QuestCard.new(n.done, n.fresh.filter(func(i: String) -> bool: return Sim.quests.is_active(i)))
+	c.chosen.connect(func(id: String) -> void:
+		Sim.quests.tracked = id
+		Bus.quests_changed.emit())
+	guided = false
+	open(c)
 
 # --- bucle -----------------------------------------------------------------------
 
@@ -204,14 +294,23 @@ func _process(delta: float) -> void:
 	hud.controls.enabled = free
 	hud.visible = stack.is_empty() and _decor == null
 	if free:
-		player.tick(delta, hud.controls.vector())
+		var dir: Vector2 = hud.controls.vector()
+		if guided and dir.length() > 0.12: _stop_guide()
+		player.tick(delta, dir)
 		if player.moving: Sim.location = {"map": map.id, "x": player.cell.x, "y": player.cell.y}
 		if not map.exterior and player.cell.y > map.h + 0.1:
 			leave_interior()
 			return
 		_find_target()
+		_guide_t -= delta
+		if _guide_t <= 0.0:
+			_guide_t = 0.4
+			_update_guide()
+		_walk_guided()
+		if not free_to_play(): return
 		if delivery: delivery.tick(delta)
 		if Sim.collapsed: _collapse()
+		elif delivery == null and not player.moving and not (Sim.quests.news.done.is_empty() and Sim.quests.news.fresh.is_empty()): _show_news()
 		elif delivery == null and not Sim.events.queue.is_empty() and not player.moving: actions.show_event(Sim.events.pop())
 		_autosave += delta
 		if _autosave > 90.0:
@@ -307,6 +406,7 @@ func _tap(screen: Vector2) -> void:
 		for s: Dictionary in map.spots:
 			var r: Rect2 = s.rect
 			if r.grow(0.1).has_point(c) or Rect2(Iso.to_px(r.get_center()) - Vector2(16, 26), Vector2(32, 34)).has_point(world): _pending = {"type": "spot", "cell": r.get_center()}
+	guided = false
 	var goal: Vector2 = _pending.get("cell", c)
 	if not _pending.is_empty() and target.get("type", "") == _pending.type and goal.distance_to(player.cell) < 1.8:
 		act()
@@ -371,7 +471,17 @@ func _phone_app(a: String) -> void:
 		"mapa": open(MapPanel.new())
 		"empleos": open(JobsPanel.new())
 		"banco": open(BankPanel.new())
-		"objetivos": open(QuestPanel.new())
+		"objetivos":
+			var q := QuestPanel.new()
+			q.guide.connect(func(id: String) -> void:
+				Sim.quests.tracked = id
+				Bus.quests_changed.emit()
+				for w: Control in stack.duplicate(): w.queue_free()
+				await get_tree().process_frame
+				await get_tree().process_frame
+				_update_guide()
+				guide_me())
+			open(q)
 		"negocios": actions.open_business("")
 		"vivienda": open(HousingPanel.new())
 		"freelance": actions.freelance()

@@ -6,6 +6,7 @@ var active := {} ## id -> contadores base
 var done := {}
 var tracked := ""
 var _busy := false
+var news := {"done": [], "fresh": []} ## avisos pendientes de mostrar; no se guardan
 
 func fields() -> Array[String]:
 	return ["active", "done", "tracked"]
@@ -23,8 +24,8 @@ func start(id: String) -> void:
 	active[id] = base
 	if tracked == "" or (q.type == "principal" and Content.quests.get(tracked, {}).get("type") != "principal"):
 		tracked = id
-	if Sim.active:
-		Bus.say("Nueva misión: " + q.name, "quest")
+	if q.type != "secundaria": news.fresh.append(id)
+	elif Sim.active: Bus.say("Nuevo encargo: %s. Míralo en Objetivos." % q.name, "quest")
 	Bus.quests_changed.emit()
 
 func progress(id: String, g: Dictionary) -> Array:
@@ -61,6 +62,8 @@ func refresh() -> void:
 func _complete(id: String) -> void:
 	active.erase(id)
 	done[id] = Sim.clock.day
+	news.done.append(id)
+	news.fresh.erase(id)
 	var q: Dictionary = Content.quests[id]
 	Rules.apply(q.get("reward", {}), "Misión: " + q.name)
 	Sim.counters["misiones"] = Sim.counter("misiones") + 1

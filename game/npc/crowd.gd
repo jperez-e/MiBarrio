@@ -135,18 +135,18 @@ func _spawn_car(ln: Dictionary) -> void:
 	s.region_enabled = true
 	s.region_rect = ArtDB.region(pid)
 	s.centered = false
+	s.scale = Vector2.ONE / ArtDB.S
 	map.entities.add_child(s)
 	var m := ArtDB.prop(pid)
 	var c := {"node": s, "x": -14.0 if d > 0 else map.w + 12.0, "dir": d, "lane": ln.lane, "v": 4.0, "max": randf_range(4.5, 6.5), "len": m.w, "m": m, "honk": false}
 	if kind_ == "motor":
 		var a := Sprite2D.new() # conductor con casco
 		a.texture = CharPainter.sheet({"skin": randi() % 6, "hair": "gorra", "shirt": randi() % 10, "pants": randi() % 6, "hair_color": 0})
-		a.hframes = 4
+		a.hframes = CharPainter.COLS
 		a.vframes = 2
-		a.frame = 0 if d > 0 else 4
+		a.frame = CharPainter.RIDE + (0 if d > 0 else CharPainter.COLS)
 		a.flip_h = d < 0
-		a.offset = Vector2(0, -16)
-		a.position = Iso.to_px(Vector2(m.w / 2.0, m.d / 2.0)) + Vector2(0, -9)
+		a.offset = Vector2(0, -16 * CharPainter.S)
 		s.add_child(a)
 		c["rider"] = a
 	cars.append(c)
@@ -156,8 +156,8 @@ func _place_car(c: Dictionary) -> void:
 	var at := Iso.to_px(Vector2(c.x, c.lane))
 	var key := Iso.to_px(Vector2(c.x + c.len / 2.0, c.lane + c.m.d / 2.0))
 	c.node.position = key
-	c.node.offset = at - Vector2(c.m.ox, c.m.oy) - key
-	if c.has("rider"): c.rider.position = Vector2(0, -9)
+	c.node.offset = (at - Vector2(c.m.ox, c.m.oy) - key) * ArtDB.S
+	if c.has("rider"): c.rider.position = Vector2(0, -4) * ArtDB.S
 
 func nearest(player: Vector2, r := 1.7) -> NpcActor:
 	var best: NpcActor = null

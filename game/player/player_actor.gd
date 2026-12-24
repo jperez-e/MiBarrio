@@ -22,7 +22,7 @@ func update_mount() -> void:
 	var r := Sim.transport.riding if map.exterior else ""
 	mount.visible = r != ""
 	sprite.visible = r != "carro"
-	sprite.position.y = -9.0 if r in ["bicicleta", "motor"] else 0.0
+	sprite.position.y = -4.0 if r in ["bicicleta", "motor"] else 0.0
 
 func tick(delta: float, dir: Vector2) -> void:
 	speed = WALK * (Sim.transport.speed() if map.exterior else 1.0)
@@ -49,6 +49,7 @@ func tick(delta: float, dir: Vector2) -> void:
 		moving = false
 		_draw_mount()
 	animate(delta)
+	if mount.visible: sprite.frame += CharPainter.RIDE
 	moving = walking
 
 func _draw_mount() -> void:
@@ -61,5 +62,6 @@ func _draw_mount() -> void:
 	mount.flip_h = flip
 	var center := Iso.to_px(Vector2(m.w / 2.0, m.d / 2.0))
 	var off := Vector2(m.ox, m.oy) + center
-	if flip: off.x = m.r[2] - off.x
+	if flip: off.x = m.r[2] / ArtDB.S - off.x
+	mount.scale = Vector2.ONE / ArtDB.S
 	mount.position = -off

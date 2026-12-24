@@ -13,7 +13,9 @@
      "barrio",
      17,
      8
-    ]
+    ],
+    "loc": "vecino",
+    "how": "Acércate a alguien con nombre y pulsa «Hablar». Luego elige «Conversar»."
    }
   ],
   "reward": {
@@ -39,12 +41,16 @@
      "colmado",
      2,
      3
-    ]
+    ],
+    "loc": "tienda_comida",
+    "how": "Entra al colmado, acércate al mostrador y compra algo barato, como un pan de agua."
    },
    {
     "text": "Come algo desde tu mochila",
     "counter": "comidas",
-    "n": 1
+    "n": 1,
+    "loc": "comer",
+    "how": "Abre tu mochila y pulsa «Comer» en cualquier alimento."
    }
   ],
   "reward": {
@@ -70,7 +76,9 @@
      "colmado",
      3,
      3
-    ]
+    ],
+    "loc": "empleo",
+    "how": "Acércate a la caja del colmado, pulsa «Ver vacantes» y luego «Solicitar»."
    }
   ],
   "reward": {
@@ -95,7 +103,8 @@
      "barrio",
      36,
      8
-    ]
+    ],
+    "how": "Camina hasta el edificio de la biblioteca y pulsa «Entrar» en la puerta."
    }
   ],
   "reward": {
@@ -122,7 +131,9 @@
      "taller_tec",
      3,
      3
-    ]
+    ],
+    "loc": "npc:yulissa",
+    "how": "Habla con Yulissa, elige «¿Necesitas una mano?» y acepta revisarla."
    },
    {
     "text": "Repara la computadora",
@@ -131,7 +142,9 @@
      "taller_tec",
      5,
      3
-    ]
+    ],
+    "loc": "puesto:taller_tec",
+    "how": "Ve al banco de reparación de TecnoYuli y elige «Reparar la computadora de la escuela»."
    }
   ],
   "reward": {
@@ -155,12 +168,16 @@
    {
     "text": "Completa 4 turnos",
     "counter": "turnos",
-    "n": 4
+    "n": 4,
+    "loc": "turno",
+    "how": "Ve a tu lugar de trabajo a la hora del turno y pulsa «Empezar turno»."
    },
    {
     "text": "Recibe tu primera nómina",
     "counter": "cobros",
-    "n": 1
+    "n": 1,
+    "loc": "cobro",
+    "how": "La semana trabajada se deposita sola el viernes a las 6 p. m."
    }
   ],
   "reward": {
@@ -186,12 +203,16 @@
      "biblioteca",
      7,
      2
-    ]
+    ],
+    "loc": "escuela",
+    "how": "En la recepción de la biblioteca, elige un curso y pulsa «Inscribir»."
    },
    {
     "text": "Aprueba una asignatura",
     "counter": "aprobadas",
-    "n": 1
+    "n": 1,
+    "loc": "estudio",
+    "how": "Toma las clases, estudia y presenta el examen."
    }
   ],
   "reward": {
@@ -211,7 +232,9 @@
   "goals": [
    {
     "text": "Reúne RD$4,000 en tu cuenta de ahorros",
-    "savings": 4000
+    "savings": 4000,
+    "loc": "ui:banco",
+    "how": "Abre el banco del teléfono y usa «Depositar». Tus sueldos y ventas ayudan a llegar."
    }
   ],
   "reward": {
@@ -234,12 +257,16 @@
    {
     "text": "Abre un negocio (Teléfono > Negocios)",
     "counter": "negocios",
-    "n": 1
+    "n": 1,
+    "loc": "negocio",
+    "how": "En Negocios, elige uno que puedas pagar y pulsa «Abrir». Reparar celulares cuesta RD$3,500."
    },
    {
     "text": "Atiende 12 ventas",
     "counter": "ventas_negocio",
-    "n": 12
+    "n": 12,
+    "loc": "ventas",
+    "how": "Compra mercancía y atiende: las ventas se cierran cada día a las 8 p. m."
    }
   ],
   "reward": {
@@ -265,7 +292,9 @@
      "tienda",
      7,
      3
-    ]
+    ],
+    "loc": "muebles",
+    "how": "Compra un mueble en PlazaTec y colócalo desde tu cama con «Decorar»."
    }
   ],
   "reward": {
@@ -290,7 +319,9 @@
      "barrio",
      27,
      26
-    ]
+    ],
+    "loc": "viaje",
+    "how": "Ve a la parada de guaguas y elige cómo viajar a El Centro."
    },
    {
     "text": "Entra a la Universidad Caoba",
@@ -299,7 +330,8 @@
      "centro",
      7,
      9
-    ]
+    ],
+    "how": "En El Centro, entra al edificio grande de la Universidad Caoba."
    }
   ],
   "reward": {
@@ -322,12 +354,16 @@
    {
     "text": "Aprueba 3 asignaturas",
     "counter": "aprobadas",
-    "n": 3
+    "n": 3,
+    "loc": "estudio",
+    "how": "Toma las clases, estudia y presenta el examen de cada asignatura."
    },
    {
     "text": "Obtén un título",
     "counter": "titulos",
-    "n": 1
+    "n": 1,
+    "loc": "estudio",
+    "how": "Aprueba todas las asignaturas del pénsum de tu carrera."
    }
   ],
   "reward": {
@@ -348,12 +384,16 @@
    {
     "text": "Ten 2 negocios abiertos en total",
     "counter": "negocios",
-    "n": 2
+    "n": 2,
+    "loc": "ui:negocios",
+    "how": "Alquila uno de los locales vacíos desde Negocios y abre tu segundo negocio."
    },
    {
     "text": "Contrata a una persona",
     "counter": "contrataciones",
-    "n": 1
+    "n": 1,
+    "loc": "ui:negocios",
+    "how": "En Negocios, baja hasta «Personal» y contrata a alguien."
    }
   ],
   "reward": {
@@ -379,7 +419,9 @@
      "barrio",
      37,
      20
-    ]
+    ],
+    "loc": "ui:vivienda",
+    "how": "En Vivienda, compara opciones y pulsa «Mudarme». El depósito se paga una vez."
    }
   ],
   "reward": {
@@ -405,7 +447,8 @@
      "barrio",
      37,
      30
-    ]
+    ],
+    "how": "Ve al aro de la cancha y pulsa el botón. Suelta el tiro cuando la barra esté en verde."
    }
   ],
   "reward": {
@@ -430,7 +473,9 @@
   "goals": [
    {
     "text": "Lleva a Mercedes 3 de arroz y 2 de habichuelas",
-    "flag": "entrega_mercedes"
+    "flag": "entrega_mercedes",
+    "loc": "mercedes",
+    "how": "Lleva los ingredientes a Mercedes y habla con ella."
    }
   ],
   "reward": {
@@ -457,7 +502,9 @@
    {
     "text": "Recoge 8 botellas",
     "counter": "botellas",
-    "n": 8
+    "n": 8,
+    "loc": "botella",
+    "how": "Camina hasta la botella que brilla en el suelo y pulsa «Recoger»."
    }
   ],
   "reward": {
@@ -485,7 +532,8 @@
      "barrio",
      14,
      33
-    ]
+    ],
+    "how": "Ve a la mesa de dominó del parque y pulsa «Jugar una mano»."
    }
   ],
   "reward": {
@@ -510,7 +558,9 @@
    {
     "text": "Cocina 3 platos",
     "counter": "cocinar",
-    "n": 3
+    "n": 3,
+    "loc": "cocina",
+    "how": "Ve a la estufa de tu casa y cocina con ingredientes del colmado."
    }
   ],
   "reward": {
@@ -534,7 +584,9 @@
     "text": "Paga RD$500 de deuda",
     "counter": "deuda_pagada",
     "n": 500,
-    "fresh": true
+    "fresh": true,
+    "loc": "ui:banco",
+    "how": "Abre el banco del teléfono y pulsa «Pagar» en la línea de deuda."
    }
   ],
   "reward": {
@@ -560,7 +612,8 @@
      "tienda",
      7,
      3
-    ]
+    ],
+    "how": "En PlazaTec Hogar venden bicicletas y motores. La bicicleta es la más barata."
    }
   ],
   "reward": {
@@ -581,12 +634,16 @@
    {
     "text": "Conversa 25 veces",
     "counter": "charlas",
-    "n": 25
+    "n": 25,
+    "loc": "charla",
+    "how": "Conversa con vecinos distintos: cada persona cuenta una vez al día."
    },
    {
     "text": "Haz 4 regalos",
     "counter": "regalos",
-    "n": 4
+    "n": 4,
+    "loc": "regalo",
+    "how": "Compra un detalle, habla con alguien y elige «Dar un regalo»."
    }
   ],
   "reward": {
@@ -609,7 +666,9 @@
    {
     "text": "Consigue un ascenso",
     "counter": "ascensos",
-    "n": 1
+    "n": 1,
+    "loc": "ascenso",
+    "how": "Cumple turnos con buen rendimiento y sube la habilidad que pide tu puesto."
    }
   ],
   "reward": {
@@ -630,12 +689,16 @@
    {
     "text": "Vende 400 unidades en tus negocios",
     "counter": "ventas_negocio",
-    "n": 400
+    "n": 400,
+    "loc": "ventas",
+    "how": "Mantén mercancía, atiende y contrata personal para vender más cada día."
    },
    {
     "text": "Compra un local propio",
     "counter": "locales",
-    "n": 1
+    "n": 1,
+    "loc": "ui:negocios",
+    "how": "En Negocios, dentro de un local alquilado, pulsa «Comprar el local»."
    }
   ],
   "reward": {
@@ -657,12 +720,16 @@
    {
     "text": "Obtén un título",
     "counter": "titulos",
-    "n": 1
+    "n": 1,
+    "loc": "estudio",
+    "how": "Elige carrera en la universidad y aprueba todas sus asignaturas."
    },
    {
     "text": "Consigue 3 ascensos",
     "counter": "ascensos",
-    "n": 3
+    "n": 3,
+    "loc": "ascenso",
+    "how": "Cumple turnos con buen rendimiento y sube la habilidad que pide tu puesto."
    }
   ],
   "reward": {
@@ -683,11 +750,15 @@
   "goals": [
    {
     "text": "Impulsa el huerto del parque",
-    "flag": "huerto"
+    "flag": "huerto",
+    "loc": "tema:chelo:55:5",
+    "how": "Habla con Papá Chelo y elige «Un huerto en el parque»."
    },
    {
     "text": "Resuelve lo del inversor comunitario",
-    "flag": "inversor"
+    "flag": "inversor",
+    "loc": "tema:mercedes:12:8",
+    "how": "Habla con Mercedes y elige «Los apagones»."
    },
    {
     "text": "Alcanza 70 de reputación",
@@ -695,7 +766,9 @@
      "stat_min": {
       "reputacion": 70
      }
-    }
+    },
+    "loc": "reputacion",
+    "how": "Cumple tus turnos, ayuda en las misiones y toma buenas decisiones."
    }
   ],
   "reward": {
@@ -718,7 +791,9 @@
     "cond": {
      "day_min": 21,
      "debt_zero": true
-    }
+    },
+    "loc": "dias",
+    "how": "Paga lo que debas y deja pasar los días durmiendo en tu cama."
    },
    {
     "text": "Bienestar de 75 o más",
@@ -726,12 +801,16 @@
      "stat_min": {
       "bienestar": 75
      }
-    }
+    },
+    "loc": "bienestar",
+    "how": "Descansa, comparte con tu gente y decora tu casa."
    },
    {
     "text": "Amistad fuerte con alguien (60)",
     "counter": "amistad60",
-    "n": 1
+    "n": 1,
+    "loc": "amistad",
+    "how": "Conversa a diario, pasen ratos juntos y haz regalos."
    }
   ],
   "reward": {
@@ -752,7 +831,9 @@
   "goals": [
    {
     "text": "Haz realidad el mural de la cancha",
-    "flag": "mural_hecho"
+    "flag": "mural_hecho",
+    "loc": "mural",
+    "how": "Habla con Luisán y elige «La pared de la cancha»."
    },
    {
     "text": "Alcanza 40 en Diseño",
@@ -760,7 +841,9 @@
      "skill_min": {
       "diseno": 40
      }
-    }
+    },
+    "loc": "diseno",
+    "how": "Practica diseño en una computadora de la biblioteca."
    }
   ],
   "reward": {

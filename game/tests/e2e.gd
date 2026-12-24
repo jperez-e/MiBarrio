@@ -11,9 +11,12 @@ func ok(c: bool, t: String) -> void:
 	else: fails += 1
 	print("  %s  %s" % ["bien " if c else "FALLO", t])
 
-func wait(t := 0.3) -> void: await get_tree().create_timer(t).timeout
+## Espera el tiempo pedido y además cuadros suficientes, para que un equipo saturado no falsee la prueba.
+func wait(t := 0.3) -> void:
+	await get_tree().create_timer(t).timeout
+	for i in ceili(t * 20): await get_tree().process_frame
 
-func until(c: Callable, secs := 8.0) -> bool:
+func until(c: Callable, secs := 25.0) -> bool:
 	var end := Time.get_ticks_msec() + int(secs * 1000)
 	while not c.call():
 		if Time.get_ticks_msec() > end: return false
@@ -141,6 +144,17 @@ func _ready() -> void:
 	a = g.player.cell
 	await wait(0.3)
 	ok(g.player.cell.distance_to(a) < 0.01, "al soltar se detiene")
+	print("Guía de misiones")
+	ok(g.guide.get("npc", "") != "" and g.trail.points.size() > 1, "marca a quién buscar y dibuja el camino")
+	ok(await press("Llévame"), "pulsa «Llévame»")
+	ok(await until(func() -> bool: return not g.guided and g.target.get("type", "") == "npc", 30.0), "camina solo hasta la persona")
+	await press("Hablar")
+	await press("Conversar")
+	await wait(1.5)
+	ok(Sim.counter("vecinos") == 1, "el objetivo avanza al conversar")
+	while not g.stack.is_empty():
+		g.go_back()
+		await wait(0.2)
 	print("Casa -> calle -> colmado")
 	await walk(Vector2(float(g.map.def.exit) + 0.5, g.map.h - 0.5))
 	await tap(get_viewport().get_canvas_transform() * Iso.to_px(Vector2(g.map.def.exit + 0.5, g.map.h + 0.6)))
@@ -254,6 +268,24 @@ func _ready() -> void:
 			if not m.running or (not m.flying and not m.charging): break
 	ok(Sim.counter("canastas") >= 3, "encesta soltando en la zona verde (%d de 8)" % Sim.counter("canastas"))
 	await press("Continuar")
+	print("«Llévame» entre mapas")
+	while not g.stack.is_empty():
+		g.stack.back().queue_free()
+		await wait(0.2)
+	Sim.events.queue.clear()
+	Sim.quests.start("q_comida")
+	Sim.counters["compra_comida"] = 0
+	Sim.quests.news = {"done": [], "fresh": []}
+	Sim.quests.tracked = "q_comida"
+	Sim.clock.minute = 600
+	Sim.vitals.set_stat("energia", 90)
+	g.load_map("casa_familia")
+	await wait(0.8)
+	ok(await press("Llévame"), "pulsa «Llévame» en casa")
+	ok(await until(func() -> bool:
+		Sim.events.queue.clear()
+		return g.map.id == "colmado" and not g.guided and not g.busy, 60.0), "sale, cruza la calle y entra al colmado")
+	ok(g.target.get("type", "") in ["spot", "npc"], "queda frente al mostrador")
 	print("RESULTADO E2E: %d correctas, %d fallos" % [oks, fails])
 	for s in range(1, 4): Save.erase(s)
 	get_tree().quit(1 if fails else 0)

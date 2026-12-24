@@ -31,6 +31,7 @@ func shot(n: String) -> void:
 func start(map := "barrio", at := Vector2(-1, -1), hour := 10, cfg := {}) -> void:
 	Sim.new_game(cfg if cfg else {"name": "Ambar", "look": {"skin": 3, "hair": "rizos", "hair_color": 1, "shirt": 4, "pants": 1}})
 	Sim.count("intro")
+	Sim.quests.news = {"done": [], "fresh": []}
 	Sim.clock.minute = hour * 60.0
 	Sim.clock.weather = "sol"
 	Sim.location = {"map": map, "x": at.x, "y": at.y}
@@ -187,3 +188,32 @@ func s_rendimiento() -> void: ## medición real en esta máquina, sin límite de
 		var sum := 0.0
 		for x in t: sum += x
 		print("%-14s %02d h  %6.1f FPS  mediana %.1f ms  p99 %.1f ms  nodos %d  dibujos %d  mem %.0f MB  tex %.0f MB" % [c[0], c[1], 1000.0 * t.size() / sum, t[t.size() / 2], t[int(t.size() * 0.99)], Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.MEMORY_STATIC) / 1e6, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1e6])
+
+func s_guia() -> void: ## guía de misiones: rastro, tarjeta, objetivos y mapa
+	await start("casa_familia", Vector2(-1, -1), 8)
+	await shot("g_casa")
+	await start("barrio", Vector2(9.5, 12.5), 10)
+	Sim.count("vecinos", 4)
+	await wait(1.2)
+	await shot("g_tarjeta")
+	await close_all()
+	await wait(1.0)
+	await shot("g_calle")
+	g.guide_me()
+	await wait(1.5)
+	await shot("g_camina")
+	g._stop_guide()
+	for q: String in ["q_empleo", "q_pc", "s_flores", "q_ahorro"]: Sim.quests.start(q)
+	Sim.quests.news = {"done": [], "fresh": []}
+	g.open(QuestPanel.new())
+	await wait(0.4)
+	await shot("g_objetivos")
+	await close_all()
+	g.open(MapPanel.new())
+	await wait(0.4)
+	await shot("g_mapa")
+	await close_all()
+	Sim.quests.tracked = "q_ahorro"
+	Bus.quests_changed.emit()
+	await wait(0.8)
+	await shot("g_app")

@@ -12,4 +12,4 @@ Simulador de vida isométrico, original y sin conexión, hecho con Godot 4.
 - **Windows (64 bits):** [MiBarrio-Windows.zip](https://github.com/jperez-e/MiBarrio/raw/descargas/MiBarrio-Windows.zip) — descomprime y abre `MiBarrio.exe`
 - [Sumas SHA-256](https://github.com/jperez-e/MiBarrio/raw/descargas/SHA256SUMS.txt)
 
-Versión inicial: probada en Windows, todavía no en un teléfono real. El `.exe` no lleva firma digital, así que Windows puede mostrar un aviso al abrirlo. Consulta las [limitaciones conocidas](KNOWN_LIMITATIONS.md).
+Probada en Windows y en un teléfono Android. El `.exe` no lleva firma digital, así que Windows puede mostrar un aviso al abrirlo. Consulta las [limitaciones conocidas](KNOWN_LIMITATIONS.md).

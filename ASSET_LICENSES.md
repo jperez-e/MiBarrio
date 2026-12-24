@@ -2,7 +2,7 @@
 
 | Recurso | Origen | Licencia |
 |---|---|---|
-| Arte, personajes, iconos | Generados por `game/tools/gen_art.gd` y `game/art/` | Originales del proyecto |
+| Arte, personajes, iconos | Generados por `game/tools/gen_art.gd`, `game/tools/arte/` y `game/art/` | Originales del proyecto |
 | Sonidos | Sintetizados por `game/tools/gen_audio.gd` | Originales del proyecto |
 | Textos y código | Este proyecto | Originales del proyecto |
 | Godot Engine 4.7.2 | godotengine.org | MIT (texto completo en Créditos) |

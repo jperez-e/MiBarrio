@@ -88,7 +88,7 @@ static func button(text: String, cb: Callable, kind := "", icon_id := "") -> But
 	b.custom_minimum_size = Vector2(0, 54)
 	b.add_theme_font_size_override("font_size", fs(22))
 	if icon_id:
-		b.icon = ArtDB.icon_big(icon_id)
+		b.icon = ArtDB.icon(icon_id)
 		b.add_theme_constant_override("icon_max_width", 40)
 	var c: Color = {"primary": CORAL, "gold": Color("c98a1c"), "ghost": Color("8a7f6b"), "good": GOOD, "bad": BAD}.get(kind, TEAL)
 	if c != TEAL:

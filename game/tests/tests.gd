@@ -300,6 +300,43 @@ func t_misiones() -> void:
 		Sim.quests.refresh()
 		ok(Sim.quests.is_done(q), "%s se puede completar" % q)
 
+func t_guia() -> void: ## cada objetivo explica qué hacer y lleva a un sitio alcanzable
+	var maps := {}
+	for m: String in Content.maps:
+		maps[m] = MapView.new()
+		add_child(maps[m])
+		maps[m].build(m)
+	for q: String in Content.quests:
+		for hour: int in [8, 13, 17]:
+			Sim.new_game({})
+			Sim.clock.day = 9
+			Sim.clock.minute = hour * 60.0
+			Sim.clock.weather = "sol"
+			Sim.quests.active.clear()
+			Sim.quests.start(q)
+			var goals: Array = Content.quests[q].goals
+			for i in goals.size():
+				var g: Dictionary = goals[i]
+				ok(String(g.get("how", "")).length() > 20, "%s %d explica cómo" % [q, i])
+				Sim.quests.active[q] = {}
+				for k in goals.size(): # deja pendiente solo este objetivo
+					var o: Dictionary = goals[k]
+					if o.has("counter"): Sim.counters[o.counter] = int(o.n) if k < i else 0
+					if o.has("flag"): Sim.flags[o.flag] = k < i
+				var s := Guide.step(q)
+				if s.is_empty() or s.n != i + 1: continue
+				ok(s.has("at") or s.has("ui") or s.how != g.how, "%s %d (%d h) indica dónde" % [q, i, hour])
+				if s.has("ui"): ok(Guide.APPS.has(s.ui), "%s %d botón" % [q, i])
+				if s.has("at"):
+					var v: MapView = maps[s.at[0]]
+					var from := v.spawn_point() if not v.exterior else Vector2(17.5, 12.5)
+					var c := Vector2(s.at[1] + 0.5, s.at[2] + 0.5)
+					var way := v.path(from, c)
+					ok(not way.is_empty() and way[way.size() - 1].distance_to(c) < 1.8, "%s %d llega a %s" % [q, i, s.at])
+	for a: String in maps: # desde cualquier mapa hay un siguiente tramo hacia cualquier otro
+		for b: String in maps: ok(not Guide.hop([b, 2, 2], maps[a]).is_empty(), "tramo %s -> %s" % [a, b])
+	for m: String in maps: maps[m].free()
+
 func t_vivienda() -> void:
 	Sim.economy.cash = 9000000
 	for h: String in Content.homes:

@@ -17,6 +17,7 @@ func _ready() -> void:
 	game.map.floor_layer.add_child(tile)
 	ghost = Sprite2D.new()
 	ghost.texture = load(ArtDB.PROP_TEX)
+	ghost.scale = Vector2.ONE / ArtDB.S
 	ghost.region_enabled = true
 	ghost.centered = false
 	ghost.modulate.a = 0.75

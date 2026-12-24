@@ -5,6 +5,7 @@ extends Control
 signal tapped(screen_pos: Vector2)
 var dir := Vector2.ZERO
 var enabled := true
+var blockers: Array[Control] = [] ## botones: el toque no debe pasar también al suelo
 var _finger := -1
 var _origin := Vector2.ZERO
 var _pos := Vector2.ZERO
@@ -26,10 +27,13 @@ func _in_zone(p: Vector2) -> bool:
 	var half := size.x * 0.45
 	return p.x > size.x - half if Settings.get_v("touch_swap") else p.x < half
 
+func _blocked(p: Vector2) -> bool:
+	return blockers.any(func(c: Control) -> bool: return c.is_visible_in_tree() and c.get_global_rect().has_point(p))
+
 func _unhandled_input(e: InputEvent) -> void:
 	if not enabled: return
 	if e is InputEventScreenTouch:
-		if e.pressed and _finger < 0:
+		if e.pressed and _finger < 0 and not _blocked(e.position):
 			_finger = e.index
 			_origin = e.position
 			_pos = e.position
@@ -47,7 +51,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			if v.length() > 1.0: _origin = _pos - v.normalized() * radius() # el centro sigue al dedo
 			dir = v.limit_length(1.0) if _moved else Vector2.ZERO
 		queue_redraw()
-	elif e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+	elif e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and not _blocked(e.position):
 		tapped.emit(e.position)
 
 func keyboard() -> Vector2:

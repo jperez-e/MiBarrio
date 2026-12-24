@@ -7,6 +7,7 @@ signal phone_pressed
 signal character_pressed
 signal pause_pressed
 signal vehicle_pressed
+signal guide_pressed
 
 var controls: TouchControls
 var _time: Label
@@ -16,6 +17,9 @@ var _bars := {}
 var _goal: PanelContainer
 var _goal_text: Label
 var _goal_name: Label
+var _goal_how: Label
+var _goal_where: Label
+var _guide_btn: Button
 var _action: Button
 var _vehicle: Button
 var _toasts: VBoxContainer
@@ -91,8 +95,13 @@ func _ready() -> void:
 	_goal.mouse_filter = MOUSE_FILTER_IGNORE
 	_goal_name = UiKit.label("", 16, UiKit.CORAL, false)
 	_goal_text = UiKit.label("", 19)
-	_goal_text.custom_minimum_size.x = 270
-	_goal.add_child(UiKit.vbox([_goal_name, _goal_text], 0))
+	_goal_text.custom_minimum_size.x = 300
+	_goal_name.clip_text = true
+	_goal_how = UiKit.label("", 16, UiKit.MUTED)
+	_goal_where = UiKit.label("", 16, UiKit.TEAL)
+	_guide_btn = UiKit.small(UiKit.button("", func() -> void: guide_pressed.emit(), "gold"))
+	_guide_btn.size_flags_horizontal = SIZE_EXPAND_FILL
+	_goal.add_child(UiKit.vbox([_goal_name, _goal_text, _goal_how, _goal_where, _guide_btn], 3))
 	tr.add_child(_goal)
 	holder.add_child(tr)
 	# inferior derecha: acción
@@ -109,6 +118,8 @@ func _ready() -> void:
 	_action.size_flags_horizontal = SIZE_SHRINK_END
 	_action.visible = false
 	_right.add_child(_action)
+	controls.blockers.assign(_buttons)
+	controls.blockers.append_array([_goal, _vehicle, _action])
 	_toasts = UiKit.vbox([], 6)
 	_toasts.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM)
 	_toasts.grow_horizontal = GROW_DIRECTION_BOTH
@@ -131,9 +142,8 @@ func _ready() -> void:
 		update_all())
 	Bus.vehicle_changed.connect(update_all)
 	Bus.settings_changed.connect(layout)
-	Bus.quest_completed.connect(func(id: String) -> void:
-		Audio.play("logro")
-		toast("¡Misión cumplida! " + Content.quests[id].name, "quest"))
+	Bus.quest_completed.connect(func(_id: String) -> void:
+		Audio.play("logro")) # la tarjeta QuestCard cuenta el resto
 	resized.connect(layout)
 	layout()
 	_shown_money = Sim.economy.cash
@@ -178,12 +188,20 @@ func update_goal() -> void:
 	if not Sim.active: return
 	var q: String = Sim.quests.tracked
 	_goal.visible = q != "" and Sim.quests.is_active(q)
-	if _goal.visible:
-		var g: Dictionary = Sim.quests.current_goal(q)
-		if g.is_empty(): return
-		var p: Array = Sim.quests.progress(q, g)
-		_goal_name.text = Content.quests[q].name
-		_goal_text.text = g.text + ("  (%d/%d)" % p if p[1] > 1 else "")
+
+## Instrucciones, lugar, distancia y botón de ayuda del paso actual.
+func set_guide(s: Dictionary, steps: int, walking: bool, kind: String) -> void:
+	if s.is_empty(): return
+	_goal_name.text = ("Paso %d/%d · " % [s.n, s.of] if s.of > 1 else "") + Content.quests[s.quest].name
+	_goal_text.text = s.text + ("  (%d/%d)" % [s.have, s.need] if s.need > 1 else "")
+	_goal_how.text = s.how
+	var w: String = s.get("place", "")
+	if steps > 1: w += ("  ·  %d m" % (steps * 2)) if kind == "final" else ("  ·  %s a %d m" % [{"door": "puerta", "exit": "salida", "travel": "parada"}.get(kind, ""), steps * 2])
+	if s.has("closed"): w += "\n" + s.closed
+	_goal_where.text = w
+	_goal_where.visible = w != ""
+	_guide_btn.text = "Detenerme" if walking else (Guide.APPS[s.ui] if s.has("ui") else "Llévame")
+	_guide_btn.visible = walking or s.has("ui") or steps > 2 or not kind in ["", "final"]
 
 func set_action(text: String) -> void:
 	_action.visible = text != ""

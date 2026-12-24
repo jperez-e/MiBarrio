@@ -4,7 +4,9 @@ extends Node2D
 
 const TILES := ["hierba", "acera", "asfalto", "raya_x", "raya_y", "cebra_x", "tierra", "adoquin", "cancha", "mosaico", "mosaico2", "madera", "ceramica", "ajedrez", "cemento", "marmol", "alfombra_of"]
 const BORDER := 14
-static var _tileset: TileSet
+static var _layers: Texture2DArray
+static var _wind: ShaderMaterial
+const K := 1.0 / ArtDB.S ## el arte está a S píxeles por unidad
 
 var id := ""
 var def := {}
@@ -24,28 +26,30 @@ var home_nodes: Array[Node] = []
 var exterior := true
 var _add_mat: CanvasItemMaterial
 var _lit_mat: CanvasItemMaterial
+var ground: Polygon2D
+var shadows: Node2D
 
 func _init() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR
 	_add_mat = CanvasItemMaterial.new()
 	_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_add_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_lit_mat = CanvasItemMaterial.new()
 	_lit_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 
-static func tileset() -> TileSet:
-	if _tileset: return _tileset
-	var ts := TileSet.new()
-	ts.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
-	ts.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
-	ts.tile_size = Vector2i(32, 16)
-	var src := TileSetAtlasSource.new()
-	src.texture = load("res://assets/tiles/suelos.png")
-	src.texture_region_size = Vector2i(32, 16)
-	for y in TILES.size():
-		for x in 4: src.create_tile(Vector2i(x, y))
-	ts.add_source(src, 0)
-	_tileset = ts
-	return ts
+## Pila de texturas de suelo compartida por todos los mapas.
+static func ground_layers() -> Texture2DArray:
+	if _layers == null:
+		var ims: Array[Image] = []
+		for t: String in TILES:
+			var im := (load("res://assets/tiles/%s.png" % t) as Texture2D).get_image()
+			if im.is_compressed(): im.decompress()
+			im.convert(Image.FORMAT_RGBA8)
+			im.generate_mipmaps()
+			ims.append(im)
+		_layers = Texture2DArray.new()
+		_layers.create_from_images(ims)
+	return _layers
 
 func build(map_id: String) -> void:
 	id = map_id
@@ -63,6 +67,8 @@ func build(map_id: String) -> void:
 	_ground()
 	floor_layer = Node2D.new()
 	add_child(floor_layer)
+	shadows = Node2D.new()
+	add_child(shadows)
 	if not exterior: _shell()
 	entities = Node2D.new()
 	entities.y_sort_enabled = true
@@ -78,16 +84,48 @@ func build(map_id: String) -> void:
 	refresh_dynamic()
 
 func _ground() -> void:
-	var layer := TileMapLayer.new()
-	layer.tile_set = tileset()
-	layer.position = Vector2(-16, 0)
 	var b := BORDER if exterior else 0
-	for y in range(-b, h + b):
-		for x in range(-b, w + b):
-			var k := kind(clampi(x, 0, w - 1), clampi(y, 0, h - 1))
-			if k == "": continue
-			layer.set_cell(Vector2i(x, y), 0, Vector2i(int(Painter.hash2(x + 50, y + 50) * 3.99), TILES.find(k)))
-	add_child(layer)
+	var W := w + b * 2
+	var H := h + b * 2
+	var im := Image.create_empty(W, H, false, Image.FORMAT_R8)
+	for y in H:
+		for x in W:
+			var k := kind(clampi(x - b, 0, w - 1), clampi(y - b, 0, h - 1))
+			im.set_pixel(x, y, Color8(maxi(0, TILES.find(k)), 0, 0))
+	ground = Polygon2D.new()
+	ground.polygon = PackedVector2Array([Iso.to_px(Vector2(-b, -b)), Iso.to_px(Vector2(w + b, -b)), Iso.to_px(Vector2(w + b, h + b)), Iso.to_px(Vector2(-b, h + b))])
+	ground.uv = PackedVector2Array([Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)])
+	var px := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
+	px.fill(Color.WHITE)
+	ground.texture = ImageTexture.create_from_image(px) # tamaño 1: las UV quedan normalizadas
+	var m := ShaderMaterial.new()
+	m.shader = load("res://world/suelo.gdshader")
+	m.set_shader_parameter("capas", ground_layers())
+	m.set_shader_parameter("tipos", ImageTexture.create_from_image(im))
+	m.set_shader_parameter("ruido", load("res://assets/tiles/ruido.png"))
+	m.set_shader_parameter("tam", Vector2(W, H))
+	m.set_shader_parameter("borde", float(b))
+	m.set_shader_parameter("exterior", 1.0 if exterior else 0.0)
+	ground.material = m
+	add_child(ground)
+
+## Sol, nubes y agua en el suelo según la hora y el clima.
+func set_weather(sun: float, cloudy: float, wet: float) -> void:
+	shadows.modulate.a = lerpf(0.3, 1.0, sun) if exterior else 0.75
+	(ground.material as ShaderMaterial).set_shader_parameter("nubes", cloudy)
+	(ground.material as ShaderMaterial).set_shader_parameter("mojado", wet)
+
+func _shadow(m: Dictionary, x: float, y: float) -> Sprite2D:
+	if not m.has("s"): return null
+	var s := Sprite2D.new()
+	s.texture = load("res://assets/props/sombras.png")
+	s.region_enabled = true
+	s.region_rect = Rect2(m.s[0], m.s[1], m.s[2], m.s[3])
+	s.centered = false
+	s.position = Iso.to_px(Vector2(x, y)) - Vector2(m.s[4], m.s[5])
+	s.self_modulate.a = 0.5
+	shadows.add_child(s)
+	return s
 
 func kind(x: int, y: int) -> String:
 	return kinds[y * w + x]
@@ -98,6 +136,7 @@ func _shell() -> void:
 	s.texture = load("res://assets/interiors/%s.png" % id)
 	s.centered = false
 	s.position = Vector2(-m.ox, -m.oy)
+	s.scale = Vector2(K, K)
 	floor_layer.add_child(s)
 	# felpudo de salida
 	var mat := Polygon2D.new()
@@ -111,7 +150,7 @@ func _shell() -> void:
 	floor_layer.add_child(arrow)
 
 ## Corta el arte en columnas de 16 px; cada una se ordena por su borde frontal y el orden de profundidad siempre es correcto.
-func _strips(tex: Texture2D, src: Rect2, origin: Vector2, x: float, y: float, bw: float, bd: float, parent: Node, mat: Material = null, bias := 0.0) -> Array[Sprite2D]:
+func _strips(tex: Texture2D, src: Rect2, origin: Vector2, x: float, y: float, bw: float, bd: float, parent: Node, mat: Material = null, bias := 0.0, res := ArtDB.S) -> Array[Sprite2D]:
 	var out: Array[Sprite2D] = []
 	var base := Iso.to_px(Vector2(x, y))
 	var lft := Iso.to_px(Vector2(x, y + bd))
@@ -123,10 +162,11 @@ func _strips(tex: Texture2D, src: Rect2, origin: Vector2, x: float, y: float, bw
 	var first := fposmod(lft.x - x0, step)
 	var cuts: Array[float] = [0.0]
 	var c := first if first > 0 else step
-	while c < src.size.x:
+	var wide := src.size.x / res
+	while c < wide:
 		cuts.append(c)
 		c += step
-	cuts.append(src.size.x)
+	cuts.append(wide)
 	for i in cuts.size() - 1:
 		var a := cuts[i]
 		var wd := cuts[i + 1] - a
@@ -136,10 +176,11 @@ func _strips(tex: Texture2D, src: Rect2, origin: Vector2, x: float, y: float, bw
 		var s := Sprite2D.new()
 		s.texture = tex
 		s.region_enabled = true
-		s.region_rect = Rect2(src.position + Vector2(a, 0), Vector2(wd, src.size.y))
+		s.region_rect = Rect2(src.position + Vector2(a * res, 0), Vector2(wd * res, src.size.y))
 		s.centered = false
 		s.position = Vector2(x0 + a, ky + bias)
-		s.offset = Vector2(0, top_y - ky - bias)
+		s.scale = Vector2.ONE / res
+		s.offset = Vector2(0, (top_y - ky - bias) * res)
 		s.material = mat
 		parent.add_child(s)
 		out.append(s)
@@ -151,10 +192,11 @@ func _building(b: Dictionary) -> void:
 	var origin := Vector2(m.ox, m.oy)
 	var nodes := _strips(tex, Rect2(Vector2.ZERO, tex.get_size()), origin, b.x, b.y, b.w, b.d, entities)
 	var lt: Texture2D = load("res://assets/buildings/%s_luz.png" % b.art)
-	for s in _strips(lt, Rect2(Vector2.ZERO, lt.get_size()), origin, b.x, b.y, b.w, b.d, entities, _lit_mat, 0.02):
+	for s in _strips(lt, Rect2(Vector2.ZERO, lt.get_size()), Vector2(m.lx, m.ly), b.x, b.y, b.w, b.d, entities, _lit_mat, 0.02, 2.0):
 		lights.append(s)
 		nodes.append(s)
-	covers.append({"nodes": nodes, "rect": Rect2(Iso.to_px(Vector2(b.x, b.y)) - origin, tex.get_size()).grow(-14), "x1": b.x + b.w, "y1": b.y + b.d, "a": 1.0})
+	covers.append({"nodes": nodes, "rect": Rect2(Iso.to_px(Vector2(b.x, b.y)) - origin, tex.get_size() * K).grow(-14), "x1": b.x + b.w, "y1": b.y + b.d, "a": 1.0})
+	_shadow(m, b.x, b.y)
 	block(b.x, b.y, b.w, b.d)
 	doors.append(b)
 
@@ -180,6 +222,7 @@ func _flat(pid: String, x: float, y: float) -> Sprite2D:
 	s.region_rect = ArtDB.region(pid)
 	s.centered = false
 	s.position = Iso.to_px(Vector2(x, y)) - Vector2(m.ox, m.oy)
+	s.scale = Vector2(K, K)
 	floor_layer.add_child(s)
 	return s
 
@@ -201,9 +244,13 @@ func add_prop(pid: String, x: float, y: float, extra := {}) -> Array[Node]:
 		s.centered = false
 		var at := Iso.to_px(Vector2(x + 0.5, y + 0.5))
 		s.position = at
-		s.offset = Iso.to_px(Vector2(x, y)) - Vector2(m.ox, m.oy) - at
+		s.scale = Vector2(K, K)
+		s.offset = (Iso.to_px(Vector2(x, y)) - Vector2(m.ox, m.oy) - at) * ArtDB.S
+		if pid in WINDY: s.material = wind()
 		entities.add_child(s)
 		nodes.append(s)
+	var sh := _shadow(m, x, y)
+	if sh: nodes.append(sh)
 	if m.solid: block(x, y, m.w, m.d)
 	if extra.has("act"): spots.append({"rect": Rect2(x, y, m.w, m.d), "label": extra.label, "act": extra.act})
 	match pid:
@@ -211,6 +258,13 @@ func add_prop(pid: String, x: float, y: float, extra := {}) -> Array[Node]:
 		"lampara": nodes.append(glow(Iso.to_px(Vector2(x + 0.5, y + 0.5)) - Vector2(0, 30), 1.2, Color("ffce7a")))
 		"poste": nodes.append(glow(Iso.to_px(Vector2(x + 0.5, y + 0.5)) - Vector2(0, 64), 1.7, Color("ffd9a0")))
 	return nodes
+
+const WINDY := ["palma", "framboyan", "mango"]
+static func wind() -> ShaderMaterial:
+	if _wind == null:
+		_wind = ShaderMaterial.new()
+		_wind.shader = load("res://world/viento.gdshader")
+	return _wind
 
 func glow(at: Vector2, size: float, c: Color) -> Sprite2D:
 	var g := Sprite2D.new()
@@ -241,8 +295,9 @@ func _wires() -> void:
 				var a := Iso.to_px(Vector2(g[i][0] + 0.5, g[i][1] + 0.5)) + off
 				var b := Iso.to_px(Vector2(g[i + 1][0] + 0.5, g[i + 1][1] + 0.5)) + off
 				var l := Line2D.new()
-				l.width = 1.0
-				l.default_color = Color(0.14, 0.11, 0.18, 0.75)
+				l.width = 0.55
+				l.antialiased = true
+				l.default_color = Color(0.09, 0.09, 0.11, 0.8)
 				l.z_index = 3
 				for t in 13:
 					var f := t / 12.0

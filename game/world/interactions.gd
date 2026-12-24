@@ -215,8 +215,10 @@ func _travel() -> void:
 	var here := game.map.id
 	var dest := "centro" if here == "barrio" else "barrio"
 	var t := TravelPanel.new(Content.maps[dest].name)
+	var follow: bool = game.guide.has("at") and game.hop.get("kind", "") == "travel"
 	t.go.connect(func(o: Dictionary) -> void:
 		if not Sim.transport.travel(o): return
+		game.guided = follow
 		var at := {"centro": Vector2(18.5, 15.5), "barrio": Vector2(28.5, 26.5)}
 		if o.id == "metro" and dest == "centro": at.centro = Vector2(29.5, 16.6)
 		await game.go(dest, at[dest])

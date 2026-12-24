@@ -30,3 +30,6 @@ func refresh(map: MapView) -> void:
 		c = c.lerp(Color(1, 0.96, 0.88), 0.82) if power else c.lerp(Color(0.35, 0.33, 0.5), 0.55)
 	color = c
 	map.set_night(k if power else 0.0)
+	var rain := Sim.clock.is_raining()
+	var overcast := rain or Sim.clock.weather == "nublado"
+	map.set_weather((1.0 - k) * (0.35 if overcast else 1.0), 0.0 if overcast else 1.0 - k, 1.0 if rain else 0.0)

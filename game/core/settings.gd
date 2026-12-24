@@ -6,7 +6,7 @@ var values := {
 	"vol_master": 0.8, "vol_music": 0.6, "vol_sfx": 0.8, "vol_ambient": 0.6, "mute": false,
 	"fps": 60, "quality": 2, "time_scale": 1.0,
 	"touch_scale": 1.0, "touch_swap": false, "touch_margin": 0.0, "touch_opacity": 0.75,
-	"show_fps": false, "text_scale": 1.0, "vibrate": true,
+	"show_fps": false, "text_scale": 1.0, "vibrate": true, "guide": true,
 }
 
 func _ready() -> void:

@@ -18,3 +18,6 @@
 **Controles.** Tamaño, lado, separación y opacidad en Configuración.
 **Partidas.** Tres espacios con autoguardado y respaldo.
 **Si algo falla.** Configuración → Diagnóstico → Exportar y copiar.
+
+## Guía de misiones
+Arriba a la derecha está tu misión: qué hacer, dónde y a qué distancia. Sigue el camino dorado o pulsa **Llévame** y tu personaje irá solo; mueve el joystick para retomar el control. Si el paso se hace desde el teléfono, el botón abre esa aplicación. En **Teléfono > Objetivos** eliges qué misión seguir. El camino se apaga en Configuración.
